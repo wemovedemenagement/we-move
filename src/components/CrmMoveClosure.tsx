@@ -1,3 +1,4 @@
+import CrmClosureHandover from './CrmClosureHandover';
 import {useEffect,useRef,useState} from 'react';
 import {CheckCircle2,ClipboardCheck,Clock3,MessageSquare,ArrowRight} from 'lucide-react';
 import {saveCrmBooking,type MoveBooking,type MoveClosure} from '../services/crmService';
@@ -6,14 +7,15 @@ import {closureGuidance,changeClosure} from '../../shared/closureGuidance.mjs';
 import {missionLocalTime} from '../../shared/missionFieldSheet.mjs';
 import './crmMoveClosure.css';
 
-export default function CrmMoveClosure({booking,disabled,disabledReason,onDirty,onBusy,onSaved}:{booking:MoveBooking;disabled:boolean;disabledReason?:string;onDirty:()=>void;onBusy:(v:boolean)=>void;onSaved:(b:MoveBooking,l:QuoteLead)=>void}) {
+export default function CrmMoveClosure({booking,disabled,disabledReason,onDirty,onBusy,onSaved,onInvoice}:{onInvoice?:()=>void;booking:MoveBooking;disabled:boolean;disabledReason?:string;onDirty:()=>void;onBusy:(v:boolean)=>void;onSaved:(b:MoveBooking,l:QuoteLead)=>void}) {
   const [value,setValue]=useState<MoveClosure>(()=>({actualStart:'',actualEnd:'',observations:'',reservations:'',letterReceived:false,missingDocuments:'',followUp:'',owner:'',due:'',...booking.closure}));
+  const [edited,setEdited]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(''),[attempted,setAttempted]=useState(false);
   const panel=useRef<HTMLDetailsElement>(null),lock=useRef(false);
   useEffect(()=>{if(booking.closure){if(panel.current)panel.current.open=true;panel.current?.scrollIntoView({block:'start'});}},[]);
   const guidance=closureGuidance(value);
   const invalid=(fieldId:string)=>attempted&&guidance.issues.some(issue=>issue.fieldId===fieldId);
-  const change=<K extends keyof MoveClosure>(key:K,next:MoveClosure[K])=>{setValue(old=>changeClosure(old,key,next));onDirty();setSuccess('');setError('');};
+  const change=<K extends keyof MoveClosure>(key:K,next:MoveClosure[K])=>{setValue(old=>changeClosure(old,key,next));onDirty();setEdited(true);setSuccess('');setError('');};
   const focus=(id:string)=>{const field=panel.current?.querySelector<HTMLElement>('#'+id);if(!field)return;let parent=field.parentElement;while(parent&&parent!==panel.current){if(parent instanceof HTMLDetailsElement)parent.open=true;parent=parent.parentElement;}field.focus();field.scrollIntoView({block:'center'});};
   const followUpOpen=guidance.needsFollowUp||!!value.followUp.trim()||!!value.owner.trim()||!!value.due;
   return <details ref={panel} className="mission-closure">
@@ -28,7 +30,7 @@ export default function CrmMoveClosure({booking,disabled,disabledReason,onDirty,
         const {updatedAt,updatedBy,...payload}=value;
         const result=await saveCrmBooking(booking.leadId,{revision:booking.revision,closure:payload});
         if(result.booking.closure)setValue(result.booking.closure);
-        onSaved(result.booking,result.lead);setAttempted(false);setSuccess('Compte rendu enregistré. Aucune facture ni notification envoyée.');
+        onSaved(result.booking,result.lead);setEdited(false);setAttempted(false);setSuccess('Compte rendu enregistré. Aucune facture ni notification envoyée.');
       }catch(caught){setError(caught instanceof Error?caught.message:'Enregistrement impossible.');}
       finally{lock.current=false;setBusy(false);onBusy(false);}
     }}>
@@ -60,5 +62,6 @@ export default function CrmMoveClosure({booking,disabled,disabledReason,onDirty,
       {error&&<p role="alert" className="mission-error">{error} Vos saisies sont conservées. Fermez puis rouvrez la mission si elle a été modifiée ailleurs.</p>}
       {success&&<p role="status" className="mission-success">{success}</p>}
     </form>
+    {booking.closure&&<CrmClosureHandover closure={booking.closure} disabled={disabled||busy} dirty={edited} onInvoice={onInvoice}/>}
   </details>;
 }

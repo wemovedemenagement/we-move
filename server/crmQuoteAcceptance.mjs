@@ -11,8 +11,10 @@ export function acceptanceRevision(value) {
 export function recordClientAgreement(lead,quote,payload,actor) {
   if(!['gerant','secretaire'].includes(actor.role))draftError(403,'Accord client réservé au gérant et au secrétariat.');
   if(!lead||!quote)draftError(404,'Dossier ou devis introuvable.');
-  if(lead.status!=='confirme')draftError(409,'Confirmez d’abord l’acceptation du dossier dans son suivi.');
-  if(!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).some(k=>!['quoteRevision','previousRevision','expectedUpdatedAt','agreementDate','note','confirmed'].includes(k)))draftError(400,'Accord client invalide.');
+  if(!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).some(k=>!['quoteRevision','previousRevision','expectedUpdatedAt','agreementDate','note','confirmed','confirmDossier'].includes(k)))draftError(400,'Accord client invalide.');
+  if(payload.confirmDossier!==undefined&&payload.confirmDossier!==true)draftError(400,'Confirmation du dossier invalide.');
+  const confirmingDossier=lead.status!=='confirme'&&payload.confirmDossier===true;
+  if(lead.status!=='confirme'&&(!confirmingDossier||!['nouveau','prise_contact','visite_technique','devis_brouillon','devis_envoye'].includes(lead.status)))draftError(409,'Confirmez l’acceptation du dossier avec l’accord sur cette version.');
   if(payload.quoteRevision!==quote.revision||payload.previousRevision!==(quote.clientAcceptance?.quoteRevision||0)||payload.expectedUpdatedAt!==lead.updatedAt)draftError(409,'Le dossier ou le devis a changé. Rechargez avant de confirmer l’accord.');
   if(quote.clientAcceptance?.quoteRevision===quote.revision)draftError(409,'Cette version possède déjà un accord enregistré.');
   const date=payload.agreementDate,today=parisToday();
@@ -24,6 +26,6 @@ export function recordClientAgreement(lead,quote,payload,actor) {
   const at=new Date().toISOString(),actorName=actor.email||actor.name;
   const summary={quoteRevision:quote.revision,agreementDate:date,note:payload.note.trim(),at,actor:actorName,previousRevision:quote.clientAcceptance?.quoteRevision||null};
   const {clientAcceptance,emailDelivery,...quoteSnapshot}=quote;
-  const updatedLead={...lead,acceptedQuoteRevision:quote.revision,updatedAt:at,internalNotes:[...(lead.internalNotes||[]),{id:'agreement-'+quote.revision,content:`Accord client enregistré : ${quote.reference}, version ${quote.revision}. ${summary.note}`,author:actorName,createdAt:at}]};
+  const updatedLead={...lead,status:'confirme',acceptedQuoteRevision:quote.revision,updatedAt:at,internalNotes:[...(lead.internalNotes||[]),{id:'agreement-'+quote.revision,content:`Accord client enregistré : ${quote.reference}, version ${quote.revision}. ${confirmingDossier?'Dossier marqué accepté dans la même validation. ':''}${summary.note}`,author:actorName,createdAt:at}]};
   return {acceptance:{...summary,quote:quoteSnapshot},quote:{...quote,clientAcceptance:summary},lead:updatedLead};
 }

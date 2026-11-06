@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parisToday,followUpDateIn} from '../shared/followUp.mjs';
 import {missionAgreementChanges} from '../shared/missionHandover.mjs';
+import {recordClientAgreement} from '../server/crmQuoteAcceptance.mjs';
 process.env.NODE_ENV='test';process.env.CRM_STORAGE='sqlite';process.env.CRM_LOCAL_ACCESS='true';process.env.CRM_DATA_DIR=mkdtempSync(path.join(tmpdir(),'wemove-agreement-'));process.env.CRM_LEAD_NOTIFICATIONS='false';process.env.CRM_CUSTOMER_RECEIPTS='false';process.env.CRM_BILLING_LIVE_ENABLED='false';
 const store=await import('../server/crmStore.mjs');const {createApp}=await import('../server.mjs');
 const actor={role:'gerant',email:'test@example.invalid',name:'Contrôle isolé'},today=parisToday();
@@ -41,5 +42,41 @@ try {
   dossier=(await api('/api/crm/dossiers/'+lead.id)).data.dossier;assert.equal(dossier.acceptance.quoteRevision,3);assert.deepEqual(dossier.acceptanceHistory.map(a=>a.quoteRevision),[3,2]);
   assert.equal((await store.getQuoteMails(lead.id)).length,0);assert.equal((await store.getBillingRelated(lead.id)).length,0);
   lead=await store.updateQuoteLead(lead.id,{status:'refuse'});assert.equal((await api(route,payload())).status,409);
-  console.log('Accords client : droits, confirmation explicite, dates, concurrence, versions conservées, modifications acquittées, historique et PDF versionnés vérifiés. Aucun envoi ni facture.');
+  for(const status of ['nouveau','prise_contact','visite_technique','devis_brouillon','devis_envoye','refuse','termine']){
+    let candidate=await store.createQuoteLead({fullName:'Validation unique '+status,email:'recette@example.invalid',departureAddress:'Paris',arrivalAddress:'Versailles',volume:18});
+    candidate=await store.updateQuoteLead(candidate.id,{status});
+    let draft=await store.createQuoteDraft(candidate.id);
+    draft=await store.saveQuoteDraft(candidate.id,{...edit(draft),document:structuredClone(document)});
+    const request={quoteRevision:draft.revision,previousRevision:0,expectedUpdatedAt:candidate.updatedAt,agreementDate:today,note:'Accord simulé pour contrôle atomique isolé.',confirmed:true,confirmDossier:true};
+    const url='/api/crm/quote-drafts/'+candidate.id+'/acceptance';
+    const unchanged=async()=>{
+      assert.deepEqual((await store.getAllQuotes()).find(row=>row.id===candidate.id),candidate);
+      assert.equal((await store.getQuoteAcceptanceHistory(candidate.id)).length,0);
+    };
+    const {confirmDossier,...legacy}=request;assert.equal((await api(url,legacy)).status,409);await unchanged();
+    for(const patch of [{confirmDossier:false},{confirmDossier:'true'},{confirmed:false},{note:'court'},{agreementDate:followUpDateIn(1)},{expectedUpdatedAt:'stale'},{quoteRevision:999},{previousRevision:999}]){
+      assert.ok([400,409].includes((await api(url,{...request,...patch})).status));await unchanged();
+    }
+    await assert.rejects(()=>store.recordQuoteAcceptance(candidate.id,request,{...actor,role:'commercial'}),error=>error.status===403);await unchanged();
+    if(['refuse','termine'].includes(status)){
+      assert.equal((await api(url,request)).status,409);await unchanged();continue;
+    }
+    assert.equal(recordClientAgreement(candidate,draft,request,{...actor,role:'secretaire'}).lead.status,'confirme');await unchanged();
+    const attempts=await Promise.all([api(url,request),api(url,request)]);assert.deepEqual(attempts.map(row=>row.status).sort(),[200,409]);
+    const result=attempts.find(row=>row.status===200).data;
+    assert.equal(result.lead.status,'confirme');assert.equal(result.lead.acceptedQuoteRevision,draft.revision);
+    assert.equal(result.acceptance.quoteRevision,draft.revision);assert.equal(result.acceptance.quote.amountTTC,draft.amountTTC);
+    assert.deepEqual(result.acceptance.quote.document,draft.document);
+    assert.deepEqual(result.lead.nextAction,candidate.nextAction);assert.equal(result.lead.followUpRevision,candidate.followUpRevision);
+    assert.deepEqual(result.lead.lastCommercialContact,candidate.lastCommercialContact);
+    assert.match(result.lead.internalNotes.at(-1).content,/même validation/);
+    assert.equal((await store.getQuoteAcceptanceHistory(candidate.id)).length,1);
+    assert.equal((await store.getQuoteMails(candidate.id)).length,0);assert.equal((await store.getBillingRelated(candidate.id)).length,0);
+    assert.equal((await store.getPlanning()).bookings.some(row=>row.leadId===candidate.id),false);
+    assert.equal(result.lead.visitDate,candidate.visitDate);assert.equal(result.lead.visitStatus,candidate.visitStatus);assert.deepEqual(result.lead.technicalVisit,candidate.technicalVisit);
+  }
+  const incomplete=await store.createQuoteLead({fullName:'Devis incomplet isolé',email:'recette@example.invalid'}),incompleteDraft=await store.createQuoteDraft(incomplete.id);
+  assert.equal((await api('/api/crm/quote-drafts/'+incomplete.id+'/acceptance',{quoteRevision:incompleteDraft.revision,previousRevision:0,expectedUpdatedAt:incomplete.updatedAt,agreementDate:today,note:'Accord simulé sur un devis incomplet de recette.',confirmed:true,confirmDossier:true})).status,400);
+  assert.deepEqual((await store.getAllQuotes()).find(row=>row.id===incomplete.id),incomplete);assert.equal((await store.getQuoteAcceptanceHistory(incomplete.id)).length,0);
+  console.log('Accords client : validation unique atomique depuis les cinq états ouverts, refus des dossiers clôturés, absence de mutation en cas d’échec, droits, dates, concurrence, historique et PDF versionnés vérifiés. Aucun envoi, réservation ni facture.');
 } finally {server.closeAllConnections();await new Promise(r=>server.close(r));}

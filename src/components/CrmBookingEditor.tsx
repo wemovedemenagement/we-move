@@ -1,9 +1,11 @@
+import CrmBookingReview,{CrmBookingOverview} from './CrmBookingReview';
+import CrmMissionDepartureCheck from './CrmMissionDepartureCheck';
 import CrmDocumentReminder from './CrmDocumentReminder';
 import {documentChecklistIssues} from '../../shared/documentChecklist.mjs';
 import CrmDocumentChecklist from './CrmDocumentChecklist';
 import CrmMissionAgreement from './CrmMissionAgreement';
 import CrmMissionResources from './CrmMissionResources';
-import {missionSelectionReview} from '../../shared/missionResources.mjs';
+import {missionSelectionReview,missionCapacity} from '../../shared/missionResources.mjs';
 import CrmVisitPhotos from './CrmVisitPhotos';
 import CrmVisitReport from './CrmVisitReport';
 import CrmMissionFieldSheet from './CrmMissionFieldSheet';
@@ -48,7 +50,9 @@ export default function CrmBookingEditor({
   onEdit,
   onVisit,
   initialSection,
+  onInvoice,
 }: {
+  onInvoice?:()=>void;
   initialSection?:'documents'|'team'|'preparation'|'closure'|'slot';
   canEdit:boolean;
   onQuote:()=>void;
@@ -62,6 +66,7 @@ export default function CrmBookingEditor({
     lock = useRef(false),
     alive = useRef(true);
   const sectionOpened=useRef(false);
+  const [reviewing,setReviewing]=useState(false);
   const [view,setView]=useState<'organisation'|'terrain'>('organisation');
   const [data, setData] = useState<PlanningData | null>(null),
     [dossier, setDossier] = useState<CrmDossier | null>(null);
@@ -94,6 +99,7 @@ export default function CrmBookingEditor({
       onClose();
   };
   const load = async () => {
+    setReviewing(false);
     setLoading(true);
     const [planning, documents] = await Promise.allSettled([
       fetchPlanning(),
@@ -159,12 +165,17 @@ export default function CrmBookingEditor({
     : [];
   const issues = preparationChecks.map(issue=>issue.label);
   const selectedUnavailable = selectionReview.issues.length>0;
+  const selectedResources=(data?.registry.resources||[]).filter(resource=>ids.includes(resource.id));
+  const capacity=missionCapacity(dossier?.lead||lead,data?.registry.resources||[],ids);
+  const capacityWarning=capacity.state==='short'?'La capacité volumique renseignée est inférieure au volume du dossier. Vérifiez le véhicule complémentaire ou les rotations avant le départ.':capacity.state==='unknown'?'Certaines capacités de véhicule restent à renseigner.':capacity.state==='no_volume'?'Le volume du dossier reste à préciser pour comparer les moyens.':'';
+  const canReserve=canEdit&&!busy&&!loading&&!agreementBusy&&!agreementDirty&&!documentBusy&&!documentDirty&&!reminderBusy&&!reminderDirty&&!closureDirty&&!booking?.closure&&!!data&&resourceAvailability.valid&&!resourcesStale&&selectedResources.some(resource=>resource.kind==='vehicle')&&!selectedUnavailable&&lead.status==='confirme';
+  const requestReview=()=>{if(!canReserve)return;setReviewing(true);window.requestAnimationFrame(()=>jump('mission-booking-review'));};
   const fields = (dossier?.acceptance?.quote || dossier?.quote)?.document?.fields || {};
   const leave=(action:()=>void)=>{if(!busy&&!agreementBusy&&!documentBusy&&!reminderBusy&&(!(dirty||closureDirty||agreementDirty||documentDirty||reminderDirty)||window.confirm("Quitter sans enregistrer les modifications ?")))action();};
   const jump=(id:string)=>{const section=dialog.current?.querySelector<HTMLElement>("#"+id);if(id==='mission-closure'){const panel=section?.querySelector('details');if(panel)panel.open=true;}section?.scrollIntoView({block:"start",behavior:"smooth"});section?.focus({preventScroll:true});};
   const refreshResources=async()=>{
     if(lock.current||busy||loading)return;
-    lock.current=true;setBusy(true);
+    lock.current=true;setBusy(true);setReviewing(false);
     try{
       const fresh=await fetchPlanning();
       if(!alive.current)return;
@@ -181,6 +192,7 @@ export default function CrmBookingEditor({
     value: MoveOperations[K],
   ) => setOperations((current) => ({ ...current, [key]: value }));
   const save = async (cancel = false) => {
+    if(!cancel&&(!reviewing||!canReserve))return;
     if (!canEdit || !data || lock.current || loading || agreementBusy || agreementDirty || documentDirty || documentBusy || reminderDirty || reminderBusy) return;
     if (
       cancel &&
@@ -205,7 +217,7 @@ export default function CrmBookingEditor({
               operations,
             },
       );
-      setDirty(false);
+      setDirty(false);setReviewing(false);
       setSuccess(
         cancel
           ? "Réservation annulée. Consignes conservées."
@@ -230,7 +242,7 @@ export default function CrmBookingEditor({
       setDossier(current=>current?{...current,lead:result.lead}:null);
       onSaved(result.lead);
     } catch (e) {
-      setResourcesStale(true);
+      setResourcesStale(true);setReviewing(false);
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     } finally {
       lock.current = false;
@@ -304,7 +316,9 @@ export default function CrmBookingEditor({
           Chargement de la mission…
         </p>
       )}
-      {!loading && data && (
+      {!loading&&data&&<CrmBookingOverview start={start} end={end} resources={selectedResources} valid={resourceAvailability.valid} dirty={dirty} reserved={!!booking&&!booking.cancelled} disabled={busy||agreementBusy||documentBusy||reminderBusy} onJump={jump}/>}
+      {!loading&&data&&booking&&!booking.cancelled&&!booking.closure&&<section id="mission-departure" tabIndex={-1}>{dossier?<CrmMissionDepartureCheck initiallyOpen dossier={dossier} booking={booking} planning={data} stale={resourcesStale} dirty={dirty||closureDirty||agreementDirty||documentDirty||reminderDirty} refreshDisabled={busy||agreementBusy||documentBusy||reminderBusy||loading} onRefresh={()=>void load()} onCorrect={target=>{if(target==='details'||target==='visit')leave(target==='visit'?onVisit:onEdit);else jump('mission-'+target);}}/>:<p role="alert" className="mission-warning">Contrôle avant départ indisponible : le dossier et son devis doivent être relus.</p>}</section>}
+      {!loading && data && (!booking||booking.cancelled||dirty) && (
         <details className="mission-preparation" open={issues.length>0||undefined}>
           <summary>
             <ClipboardCheck size={18} />
@@ -325,7 +339,7 @@ export default function CrmBookingEditor({
           </ul>
         </details>
       )}
-      {!loading&&dossier&&<><nav className="mission-guide" aria-label="Préparer le déménagement">{[["mission-agreement", "Accord client",!!dossier.acceptance],["mission-slot","Créneau",!!booking&&!booking.cancelled],["mission-team","Équipe",!!booking&&!booking.cancelled&&booking.resources.some(r=>r.kind==="person")],["mission-preparation","Préparation",!!booking&&!issues.length],["mission-documents","Pièces client",documentChecklistIssues(lead).length===0]].map(([id,label,done],i)=><button type="button" key={String(id)} data-done={!!done} onClick={()=>jump(String(id))}><span>{i+1}</span>{String(label)}</button>)}</nav><div id="mission-agreement" tabIndex={-1}><CrmMissionAgreement booking={booking||null} onReview={target=>{if(target==='slot')jump('mission-slot');else leave(target==='quote'?onQuote:target==='visit'?onVisit:onEdit);}} dossier={dossier} canEdit={canEdit} disabled={busy||dirty||closureDirty||loading||documentDirty||documentBusy||reminderDirty||reminderBusy} onDirty={setAgreementDirty} onBusy={setAgreementBusy} onQuote={()=>leave(onQuote)} onSaved={result=>{setDossier({...dossier,quote:result.quote,lead:result.lead,acceptance:result.acceptance,acceptanceHistory:[result.quote.clientAcceptance!,...(dossier.acceptanceHistory||[])].slice(0,20)});onSaved(result.lead);}}/></div><button type="button" className="crm-quiet-action" disabled={busy||agreementBusy||documentBusy||reminderBusy} onClick={()=>leave(onEdit)}>Compléter les informations du dossier<ArrowRight size={14}/></button></>}
+      {!loading&&dossier&&<><nav className="mission-guide" aria-label="Préparer le déménagement">{[["mission-agreement", "Accord client",!!dossier.acceptance],["mission-slot","Créneau",!!booking&&!booking.cancelled],["mission-team","Équipe",!!booking&&!booking.cancelled&&booking.resources.some(r=>r.kind==="person")],["mission-preparation","Préparation",!!booking&&!issues.length],["mission-documents","Pièces client",documentChecklistIssues(lead).length===0]].map(([id,label,done],i)=><button type="button" key={String(id)} data-done={!!done} onClick={()=>jump(String(id))}><span>{i+1}</span>{String(label)}</button>)}</nav><div id="mission-agreement" tabIndex={-1}><CrmMissionAgreement booking={booking||null} onReview={target=>{if(target==='slot')jump('mission-slot');else leave(target==='quote'?onQuote:target==='visit'?onVisit:onEdit);}} dossier={dossier} canEdit={canEdit} disabled={busy||dirty||closureDirty||loading||documentDirty||documentBusy||reminderDirty||reminderBusy} onDirty={setAgreementDirty} onBusy={setAgreementBusy} onQuote={()=>leave(onQuote)} onSaved={result=>{setReviewing(false);setDossier({...dossier,quote:result.quote,lead:result.lead,acceptance:result.acceptance,acceptanceHistory:[result.quote.clientAcceptance!,...(dossier.acceptanceHistory||[])].slice(0,20)});onSaved(result.lead);}}/></div><button type="button" className="crm-quiet-action" disabled={busy||agreementBusy||documentBusy||reminderBusy} onClick={()=>leave(onEdit)}>Compléter les informations du dossier<ArrowRight size={14}/></button></>}
       {!loading&&dossier&&<CrmVisitReport lead={dossier.lead}/>}
       <details className="technical-visit-access"><summary>Photos de la visite</summary><CrmVisitPhotos leadId={lead.id} readOnly/></details>
       <section className="mission-addresses" aria-label="Adresses et accès">
@@ -383,10 +397,10 @@ export default function CrmBookingEditor({
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          void save();
+          requestReview();
         }}
         onChange={() => {
-          setDirty(true);
+          setDirty(true);setReviewing(false);
           setSuccess("");
         }}
       >
@@ -435,7 +449,7 @@ export default function CrmBookingEditor({
               <span>02</span>Équipe et moyens
             </h3>
             <p>Les réservations, congés et maintenances sont vérifiés sur toute la durée de la mission.</p>
-            {data&&<CrmMissionResources review={selectionReview} stale={resourcesStale} onRefresh={()=>void refreshResources()} data={data} lead={dossier?.lead||lead} start={start} end={end} ids={ids} onSelection={selected=>{setIds(selected);setDirty(true);setSuccess('');}}/>}
+            {data&&<CrmMissionResources review={selectionReview} stale={resourcesStale} onRefresh={()=>void refreshResources()} data={data} lead={dossier?.lead||lead} start={start} end={end} ids={ids} onSelection={selected=>{setIds(selected);setDirty(true);setReviewing(false);setSuccess('');}}/>}
           </section>
           <section className="mission-section" id="mission-preparation" tabIndex={-1}>
             <h3>
@@ -590,7 +604,8 @@ export default function CrmBookingEditor({
             {success}
           </p>
         )}
-        <footer className="mission-footer">{selectedUnavailable&&<div className="mission-selection-footer"><p>{selectionReview.issues.length} moyen{selectionReview.issues.length>1?'s':''} sélectionné{selectionReview.issues.length>1?'s':''} à vérifier avant d’enregistrer.</p><button type="button" className="crm-quiet-action" onClick={()=>jump('mission-team')}>Vérifier les moyens sélectionnés<ArrowRight size={14}/></button></div>}
+        {success&&booking&&!booking.cancelled&&!booking.closure&&<button type="button" className="crm-quiet-action" onClick={()=>jump('mission-departure')}>Voir les points avant le départ<ArrowRight size={14}/></button>}
+        <footer className="mission-footer">{reviewing&&<CrmBookingReview start={start} end={end} resources={selectedResources} capacityWarning={capacityWarning} preparation={issues} agreementLabel={dossier?.acceptance?`Devis ${dossier.acceptance.quote.reference} · version acceptée ${dossier.acceptance.quoteRevision}`:'Accord sur la version du devis à vérifier avant le départ.'} updating={!!booking&&!booking.cancelled} disabled={!canReserve} onConfirm={()=>void save()} onBack={()=>{setReviewing(false);jump('mission-slot');}}/>}{selectedUnavailable&&<div className="mission-selection-footer"><p>{selectionReview.issues.length} moyen{selectionReview.issues.length>1?'s':''} sélectionné{selectionReview.issues.length>1?'s':''} à vérifier avant d’enregistrer.</p><button type="button" className="crm-quiet-action" onClick={()=>jump('mission-team')}>Vérifier les moyens sélectionnés<ArrowRight size={14}/></button></div>}
           <p aria-live="polite">
             {busy
               ? "Enregistrement…"
@@ -601,19 +616,12 @@ export default function CrmBookingEditor({
           <div>
             <button
               disabled={
-                !canEdit || agreementBusy || agreementDirty || documentBusy || documentDirty || reminderBusy || reminderDirty || busy || closureDirty || !!booking?.closure ||
-                loading ||
-                !data ||
-                !resourceAvailability.valid ||
-                resourcesStale ||
-                !ids.some(id=>data?.registry.resources.some(r=>r.id===id&&r.kind==='vehicle')) ||
-                selectedUnavailable ||
-                lead.status !== "confirme"
+                !canReserve || reviewing
               }
               className="requests-primary"
             >
               <CalendarDays size={16} />
-              {busy ? "Enregistrement…" : "Enregistrer la mission"}
+              {busy ? "Enregistrement…" : "Vérifier la réservation"}
             </button>
             <button
               type="button"
@@ -637,7 +645,7 @@ export default function CrmBookingEditor({
         </footer>
       </form>
       {!loading&&dossier&&<div id="mission-documents" tabIndex={-1}><CrmDocumentChecklist onAgreement={()=>jump("mission-agreement")} key={lead.id+'-'+(dossier.lead.documentChecklist?.revision||0)+'-'+(dossier.acceptance?.quoteRevision||0)} lead={dossier.lead} acceptedRevision={dossier.acceptance?.quoteRevision||0} canEdit={canEdit} disabled={busy||dirty||closureDirty||agreementDirty||agreementBusy||reminderDirty||reminderBusy} onReload={()=>{if(!documentDirty||window.confirm("Recharger les pièces et abandonner cette saisie ?"))void load();}} onDirty={setDocumentDirty} onBusy={setDocumentBusy} onSaved={updated=>{setDocumentDirty(false);setDossier(current=>current?{...current,lead:updated}:null);onSaved(updated);setSuccess('Réceptions enregistrées. Les pièces restent dans votre messagerie ou votre dossier papier.');}}/><CrmDocumentReminder key={'reminder-'+lead.id+'-'+(dossier.lead.documentChecklist?.revision||0)+'-'+(dossier.acceptance?.quoteRevision||0)} dossier={dossier} canEdit={canEdit} disabled={busy||dirty||closureDirty||agreementDirty||agreementBusy||documentDirty||documentBusy} onDirty={setReminderDirty} onBusy={setReminderBusy} onAgreement={()=>jump('mission-agreement')} onReload={()=>{if(!reminderDirty||window.confirm('Recharger le suivi et abandonner cette saisie ?'))void load();}} onSaved={saved=>{setDossier(current=>current?{...current,lead:saved}:null);onSaved(saved);}}/></div>}
-      {!loading && booking && !booking.cancelled && ['confirme','termine'].includes(lead.status) && <section id="mission-closure" tabIndex={-1}><CrmMoveClosure key={booking.leadId} booking={booking} disabledReason={!canEdit?'Votre rôle ne permet pas de modifier le compte rendu.':dirty||agreementDirty||documentDirty||reminderDirty?'Enregistrez les autres modifications du dossier avant de compléter le compte rendu.':'Une opération est en cours. Patientez avant de modifier le compte rendu.'} disabled={!canEdit || busy || dirty || agreementDirty || agreementBusy || documentDirty || documentBusy || reminderDirty || reminderBusy} onBusy={setBusy} onDirty={()=>setClosureDirty(true)} onSaved={(updated,nextLead)=>{setData(current=>current?{...current,bookings:current.bookings.map(b=>b.leadId===updated.leadId?updated:b)}:current);setClosureDirty(false);setDossier(current=>current?{...current,lead:nextLead}:null);onSaved(nextLead);}}/></section>}
+      {!loading && booking && !booking.cancelled && ['confirme','termine'].includes(lead.status) && <section id="mission-closure" tabIndex={-1}><CrmMoveClosure onInvoice={onInvoice?()=>leave(onInvoice):undefined} key={booking.leadId} booking={booking} disabledReason={!canEdit?'Votre rôle ne permet pas de modifier le compte rendu.':dirty||agreementDirty||documentDirty||reminderDirty?'Enregistrez les autres modifications du dossier avant de compléter le compte rendu.':'Une opération est en cours. Patientez avant de modifier le compte rendu.'} disabled={!canEdit || busy || dirty || agreementDirty || agreementBusy || documentDirty || documentBusy || reminderDirty || reminderBusy} onBusy={setBusy} onDirty={()=>setClosureDirty(true)} onSaved={(updated,nextLead)=>{setData(current=>current?{...current,bookings:current.bookings.map(b=>b.leadId===updated.leadId?updated:b)}:current);setClosureDirty(false);setDossier(current=>current?{...current,lead:nextLead}:null);onSaved(nextLead);}}/></section>}
       </div>
     </dialog>
   );

@@ -39,6 +39,7 @@ export function missionDepartureCheck(dossier,booking,planning,stale=false) {
     if(!selected.some(r=>r.kind==='person'))resources.push({label:'Intervenant actif à affecter',target:'team'});
     const capacity=missionCapacity(dossier.lead,planning.registry.resources,booking.resourceIds);
     if(capacity.state==='short')resources.push({label:`Volume du dossier (${capacity.volumeM3} m³) supérieur à la capacité déclarée (${capacity.capacityM3} m³) : organisation à vérifier`,target:'team'});
+    if(capacity.state==='unknown')resources.push({label:`Capacité volumique à renseigner pour ${capacity.missing} véhicule${capacity.missing>1?'s':''} sélectionné${capacity.missing>1?'s':''}`,target:'team'});
   }
   add('Équipe et moyens',resources);
   if(booking)add('Préparation',moveOperationIssues(booking.operations).map(label=>({label,target:'preparation'})));

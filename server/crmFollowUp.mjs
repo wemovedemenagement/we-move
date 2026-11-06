@@ -8,8 +8,16 @@ import {requestedDate} from '../shared/planningQueue.mjs';
 export const followUpLabels=actionLabels;
 export function updateFollowUp(current,payload,actor){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))draftError(400,'Suivi invalide.');
-  if(Object.keys(payload).some(key=>!['revision','assigneeId','action','complete','contact','postponeTo'].includes(key)))draftError(400,'Champ de suivi invalide.');
+  if(Object.keys(payload).some(key=>!['revision','assigneeId','action','complete','completeVisit','expectedUpdatedAt','contact','postponeTo'].includes(key)))draftError(400,'Champ de suivi invalide.');
   if(payload.revision!==(current.followUpRevision||0))draftError(409,'Le suivi a été modifié ailleurs. Consultez les données actuelles du dossier avant de réessayer.');
+  const completingVisit=Object.hasOwn(payload,'completeVisit');
+  if(!completingVisit&&Object.hasOwn(payload,'expectedUpdatedAt'))draftError(400,'Champ de suivi invalide.');
+  if(completingVisit){
+    if(payload.completeVisit!==true||Object.keys(payload).some(key=>!['revision','completeVisit','expectedUpdatedAt'].includes(key)))draftError(400,'Confirmation de fin du suivi de visite invalide.');
+    if(payload.expectedUpdatedAt!==current.updatedAt)draftError(409,'La visite ou le dossier a changé. Actualisez le dossier avant de terminer le suivi.');
+    if(current.visitStatus!=='effectuee'||current.nextAction?.type!=='visite')draftError(409,'La visite doit être effectuée et le suivi actuel doit concerner cette visite. Actualisez le dossier.');
+    if(['termine','refuse'].includes(current.status))draftError(409,'Le dossier est clôturé. Actualisez le dossier.');
+  }
   const postponing=Object.hasOwn(payload,'postponeTo');
   if(postponing&&Object.keys(payload).some(key=>!['revision','postponeTo'].includes(key)))draftError(400,'Le report ne peut modifier que l’échéance de la relance.');
   const now=new Date().toISOString();let assigneeId=current.assigneeId||'',assigneeName=current.assigneeName||'',nextAction=current.nextAction||null,description;
@@ -27,7 +35,7 @@ export function updateFollowUp(current,payload,actor){
     if(!date||date<minimum)draftError(400,'Choisissez une date après aujourd’hui et après l’échéance enregistrée.');
     description='Relance reportée : '+followUpLabels[nextAction.type]+' du '+(requestedDate(nextAction.dueDate)||'date à préciser')+' au '+date+'.';
     nextAction={...nextAction,dueDate:date};
-  }else if(payload.complete===true){
+  }else if(payload.complete===true||completingVisit){
     if(!nextAction)draftError(409,'Aucune action à terminer.');
     description='Action terminée : '+followUpLabels[nextAction.type]+' (échéance '+nextAction.dueDate+').';nextAction=null;
   }else{

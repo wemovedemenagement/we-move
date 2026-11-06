@@ -10,3 +10,4 @@
 .request-contact-fields textarea{box-sizing:border-box;width:100%;min-width:0;padding:11px 12px;border:1px solid var(--crm-line,#dae4e7);border-radius:9px;background:var(--crm-surface,#fff);color:var(--crm-ink,#153e4d);font:inherit;line-height:1.65;resize:vertical}
 .request-follow-up .request-contact-toggle:focus-within{outline:2px solid var(--crm-accent,#17647a);outline-offset:5px;border-radius:3px}
 @media(max-width:600px){.request-contact-last,.request-contact-entry{padding:14px}.request-contact-toggle{min-height:44px}.request-contact-fields .follow-up-fields{grid-template-columns:minmax(0,1fr)}}
+.follow-up-owner-shortcut{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 16px}.follow-up-owner-shortcut small{font-size:11px;line-height:1.6;color:var(--crm-muted)}

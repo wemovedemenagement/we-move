@@ -22,6 +22,8 @@ result=check(dossier,booking,{...planning,registry:{resources:[{...registry.reso
 assert.match(result.groups[0].issues[0].label,/Indisponibilité/);
 result=check(dossier,booking,{...planning,registry:{resources:[registry.resources[1]]}});assert.ok(result.groups.flatMap(g=>g.issues).some(i=>/Camion.*Absent/.test(i.label)));
 result=check(dossier,booking,{...planning,registry:{resources:[{...registry.resources[0],capacityM3:10},registry.resources[1]]}});assert.match(result.groups[0].issues[0].label,/supérieur à la capacité déclarée/);
+result=check(dossier,booking,{...planning,registry:{resources:[{...registry.resources[0],capacityM3:null},registry.resources[1]]}});assert.ok(result.groups.flatMap(g=>g.issues).some(issue=>issue.target==='team'&&/Capacité volumique à renseigner pour 1 véhicule sélectionné/.test(issue.label)));
+assert.ok(!check().groups.flatMap(g=>g.issues).some(issue=>/Capacité volumique à renseigner/.test(issue.label)));
 result=check(dossier,booking,{...planning,bookings:[booking,other]},true);assert.equal(result.count,1);assert.match(result.groups[0].issues[0].label,/Planning non actualisé/);assert.doesNotMatch(JSON.stringify(result),/Déjà réservé/);
 result=check({...dossier,lead:{...lead,unknownVolume:true,arrivalAddress:'À préciser',phone:'inconnu',technicalVisit:{...lead.technicalVisit,arrival:{floor:'',elevator:'',carry:'',notes:''}}},acceptance:null});
 const issues=result.groups.flatMap(g=>g.issues);

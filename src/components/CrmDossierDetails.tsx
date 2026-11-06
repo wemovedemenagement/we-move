@@ -29,7 +29,7 @@ export default function CrmDossierDetails({
   onVisit, onEdit, onFollowUp, onContact,
   onQuote,
   onMove,
-  onDocuments,
+  onDocuments, onAgreement,
   onInvoice,
   canInvoice,
 }: {
@@ -38,7 +38,7 @@ export default function CrmDossierDetails({
   onVisit:()=>void; onEdit:()=>void; onFollowUp:()=>void; onContact:()=>void;
   onQuote: () => void;
   onMove: () => void;
-  onDocuments:()=>void;
+  onDocuments:()=>void;onAgreement?:()=>void;
   onInvoice: () => void;
   canInvoice: boolean;
 }) {
@@ -75,7 +75,7 @@ export default function CrmDossierDetails({
   const action=data?dossierAction(data,canInvoice):null;
   const actions:Record<string,()=>void>={quote:onQuote,visit:onVisit,move:onMove,documents:onDocuments,invoice:onInvoice,followup:onFollowUp,contact:onContact};
   const stages=data?dossierStages(data,canInvoice):[];
-  const stageActions:Record<string,()=>void>={visit:onVisit,quote:onQuote,acceptance:onEdit,move:onMove,invoice:onInvoice};
+  const stageActions:Record<string,()=>void>={visit:onVisit,quote:onQuote,acceptance:onAgreement||onEdit,move:onMove,invoice:onInvoice};
   const events = data
     ? [
         ...(data.lead.internalNotes || []).map((n) => ({

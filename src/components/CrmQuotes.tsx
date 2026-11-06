@@ -16,8 +16,8 @@ import { createQuoteDraft, fetchQuoteDrafts, saveQuoteDraft } from '../services/
 import { quoteTotals } from '../../shared/quoteTotals.mjs';
 
 const money = (value: number|null) => value === null ? 'À compléter' : new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(value);
-type Props = {leadsAvailable:boolean;leadsError:string;onRefreshLeads:()=>void;leads:QuoteLead[]; isDark:boolean; initialDraft:CrmQuoteDraft|null; onInitialConsumed:()=>void; onNewRequest:()=>void;onOpenDossier:(lead:QuoteLead,section?:'summary'|'move')=>void;onLeadSaved:(lead:QuoteLead)=>void};
-export default function CrmQuotes({leadsAvailable,leadsError,onRefreshLeads,leads,isDark,initialDraft,onInitialConsumed,onNewRequest,onOpenDossier,onLeadSaved}:Props) {
+type Props = {canRecordAgreement:boolean;onAgreement:(lead:QuoteLead)=>void;refreshVersion:number;leadsAvailable:boolean;leadsError:string;onRefreshLeads:()=>void;leads:QuoteLead[]; isDark:boolean; initialDraft:CrmQuoteDraft|null; onInitialConsumed:()=>void; onNewRequest:()=>void;onOpenDossier:(lead:QuoteLead,section?:'summary'|'move')=>void;onLeadSaved:(lead:QuoteLead)=>void};
+export default function CrmQuotes({canRecordAgreement,onAgreement,refreshVersion,leadsAvailable,leadsError,onRefreshLeads,leads,isDark,initialDraft,onInitialConsumed,onNewRequest,onOpenDossier,onLeadSaved}:Props) {
   const [drafts,setDrafts]=useState<CrmQuoteDraft[]>([]);
   const [loaded,setLoaded]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState('');
   const [showCreate,setShowCreate]=useState(false),[readError,setReadError]=useState('');
@@ -25,12 +25,13 @@ export default function CrmQuotes({leadsAvailable,leadsError,onRefreshLeads,lead
   const [prepareSaved,setPrepareSaved]=useState(false);
   const [resumeStep,setResumeStep]=useState(0),[saveNotice,setSaveNotice]=useState(false),[editorReset,setEditorReset]=useState(0);
   const [creating,setCreating]=useState(false),[success,setSuccess]=useState('');
-  const createLock=useRef(false),readLock=useRef(false);
+  const createLock=useRef(false),readLock=useRef(false),readPending=useRef(false);
   const load=async()=>{
-    if(readLock.current)return;readLock.current=true;setLoading(true);
-    try{setDrafts(await fetchQuoteDrafts());setLoaded(true);setError('');setReadError('');}catch(e){const message=e instanceof Error?e.message:'Lecture impossible.';setError(message);setReadError(message);}finally{setLoading(false);readLock.current=false;}
+    if(readLock.current){readPending.current=true;return;}readLock.current=true;setLoading(true);
+    try{setDrafts(await fetchQuoteDrafts());setLoaded(true);setError('');setReadError('');}catch(e){const message=e instanceof Error?e.message:'Lecture impossible.';setError(message);setReadError(message);}finally{setLoading(false);readLock.current=false;if(readPending.current){readPending.current=false;void load();}}
   };
   useEffect(()=>{void load();const poll=()=>{if(document.visibilityState==='visible')void load();};const timer=window.setInterval(poll,20000);window.addEventListener('focus',poll);return()=>{clearInterval(timer);window.removeEventListener('focus',poll);};},[]);
+  useEffect(()=>{if(refreshVersion)void load();},[refreshVersion]);
   useEffect(()=>{if(initialDraft){setResumeStep(Math.min(2,...quoteReadiness(initialDraft).map(issue=>issue.step)));setSaveNotice(false);setPrepareSaved(false);setEditor(initialDraft);onInitialConsumed();}},[initialDraft,onInitialConsumed]);
   const create=async(lead:QuoteLead)=>{
     if(!leadsAvailable||!loaded||readError||createLock.current)return;
@@ -42,7 +43,7 @@ export default function CrmQuotes({leadsAvailable,leadsError,onRefreshLeads,lead
     {showCreate&&<CrmQuoteRequestPicker leads={leads} drafts={drafts} ready={leadsAvailable&&loaded&&!readError} busy={creating} problem={leadsError||readError} onRetry={()=>{onRefreshLeads();void load();}} onChoose={lead=>void create(lead)} onNewRequest={onNewRequest}/>}
     {error&&<p role="alert" className="quotes-error">{error} {loaded?'La liste peut ne plus être à jour.':''}</p>}
     {success&&<p role="status" className="quotes-success">{success}</p>}
-    <CrmQuoteList actionsReady={leadsAvailable&&loaded&&!readError} onLeadSaved={onLeadSaved} onOpenDossier={onOpenDossier} drafts={drafts} leads={leads} loaded={loaded} loading={loading} onOpen={(draft,step=0)=>{setSuccess('');setResumeStep(step);setSaveNotice(false);setPrepareSaved(false);setEditor(draft);}}/>
+    <CrmQuoteList canRecordAgreement={canRecordAgreement} onAgreement={onAgreement} actionsReady={leadsAvailable&&loaded&&!readError} onLeadSaved={onLeadSaved} onOpenDossier={onOpenDossier} drafts={drafts} leads={leads} loaded={loaded} loading={loading} onOpen={(draft,step=0)=>{setSuccess('');setResumeStep(step);setSaveNotice(false);setPrepareSaved(false);setEditor(draft);}}/>
     {editor&&<DraftEditor key={`${editor.id}:${editor.revision}:${editorReset}`} draft={editor} prepareSaved={prepareSaved} resumeStep={resumeStep} saveNotice={saveNotice} source={leads.find(lead=>lead.id===editor.leadId)} onClose={()=>setEditor(null)} onSaved={(saved,prepare,step)=>{setDrafts(current=>[saved,...current.filter(d=>d.id!==saved.id)]);setLoaded(true);setResumeStep(prepare?2:step);setSaveNotice(true);setPrepareSaved(prepare);setEditor(saved);setSuccess('Brouillon enregistré. Aucun envoi n’a été effectué.');}} onReload={async()=>{const latest=await fetchQuoteDrafts();const found=latest.find(d=>d.id===editor.id);if(!found)throw new Error('Brouillon introuvable.');setDrafts(latest);setResumeStep(0);setSaveNotice(false);setPrepareSaved(false);setEditorReset(value=>value+1);setEditor(found);}}/>}
   </section>;
 }

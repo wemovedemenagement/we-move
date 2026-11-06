@@ -3,6 +3,7 @@ import {mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import path f
 import {parisToday,followUpBucket} from '../shared/followUp.mjs';
 const live=process.argv.includes('--firestore-isolated');
 process.env.CRM_STORAGE=live?'firestore':'sqlite';process.env.CRM_LOCAL_ACCESS='true';process.env.NODE_ENV='test';process.env.CRM_DATA_DIR=mkdtempSync(path.join(tmpdir(),'wemove-follow-up-'));
+process.env.CRM_LEAD_NOTIFICATIONS='false';process.env.CRM_CUSTOMER_RECEIPTS='false';
 if(live)process.env.CRM_FIRESTORE_TEST_NAMESPACE='integration_'+randomUUID().replaceAll('-','_');
 const {memberForIdentity}=await import('../server/crmAuth.mjs');
 assert.equal(memberForIdentity({email:'wemove.demenagement@gmail.com',email_verified:false}),null);
@@ -33,5 +34,20 @@ try{
   const completed=(await api(route,'PATCH',{revision:1,complete:true})).body.quote;assert.equal(completed.nextAction,null);assert.equal(completed.assigneeId,members[0].id);assert.equal(completed.followUpRevision,2);assert.ok(completed.internalNotes[0].content.includes('Action terminée'));
   assert.equal((await api(route,'PATCH',{revision:2,complete:true})).status,409);
   const reread=(await api('/api/quotes')).body.quotes.find(q=>q.id===lead.id);assert.equal(reread.followUpRevision,2);assert.equal(reread.nextAction,null);
+  let visitLead=(await api('/api/quotes','POST',{fullName:'Visite isolée à clôturer',email:'visit@example.invalid'})).body.quote;
+  const visitRoute='/api/quotes/'+visitLead.id+'/follow-up';
+  const setAction=async type=>{visitLead=(await api(visitRoute,'PATCH',{revision:visitLead.followUpRevision||0,assigneeId:members[0].id,action:{type,dueDate:parisToday(),note:'Suivi de recette conservé'}})).body.quote;};
+  const closeVisit=patch=>({revision:visitLead.followUpRevision||0,expectedUpdatedAt:visitLead.updatedAt,completeVisit:true,...patch});
+  const {getAllQuotes}=await import('../server/crmStore.mjs');
+  const unchanged=async()=>assert.deepEqual((await getAllQuotes()).find(row=>row.id===visitLead.id),visitLead);
+  await setAction('visite');assert.equal((await api(visitRoute,'PATCH',closeVisit())).status,409);await unchanged();
+  visitLead=(await api('/api/quotes/'+visitLead.id,'PATCH',{expectedUpdatedAt:visitLead.updatedAt,visitStatus:'effectuee',visitDate:parisToday()+'T09:00',visitNotes:'Relevé conservé'})).body.quote;
+  for(const patch of [{completeVisit:false},{completeVisit:'true'},{complete:true},{action:null},{expectedUpdatedAt:'stale'},{revision:999}]){assert.ok([400,409].includes((await api(visitRoute,'PATCH',closeVisit(patch))).status));await unchanged();}
+  await setAction('rappeler');assert.equal((await api(visitRoute,'PATCH',closeVisit())).status,409);await unchanged();
+  await setAction('visite');
+  const beforeVisit=structuredClone(visitLead),closeResults=await Promise.all([api(visitRoute,'PATCH',closeVisit()),api(visitRoute,'PATCH',closeVisit())]);assert.deepEqual(closeResults.map(row=>row.status).sort(),[200,409]);visitLead=closeResults.find(row=>row.status===200).body.quote;
+  assert.equal(visitLead.nextAction,null);assert.equal(visitLead.followUpRevision,beforeVisit.followUpRevision+1);assert.equal(visitLead.visitStatus,'effectuee');assert.equal(visitLead.visitDate,beforeVisit.visitDate);assert.equal(visitLead.visitNotes,beforeVisit.visitNotes);assert.equal(visitLead.assigneeId,beforeVisit.assigneeId);assert.equal(visitLead.status,beforeVisit.status);assert.deepEqual(visitLead.lastCommercialContact,beforeVisit.lastCommercialContact);assert.match(visitLead.internalNotes[0].content,/Action terminée.*Visite/i);
+  assert.equal((await api(visitRoute,'PATCH',closeVisit())).status,409);await unchanged();
+  await setAction('visite');visitLead=(await api('/api/quotes/'+visitLead.id,'PATCH',{status:'refuse'})).body.quote;assert.equal((await api(visitRoute,'PATCH',closeVisit())).status,409);await unchanged();
   console.log('Suivi vérifié : utilisateur réel, contrôle d’accès, dates Paris, validation, concurrence, historique et clôture ('+(live?'Firestore isolé':'SQLite isolé')+').');
 }finally{await new Promise(resolve=>server.close(resolve));if(live){const {firestore}=await import('../server/crmFirestoreStore.mjs');const db=firestore();const snapshot=await db.collection(process.env.CRM_FIRESTORE_TEST_NAMESPACE+'_crm_requests').get();for(const doc of snapshot.docs)await doc.ref.delete();await db.terminate();console.log('Documents de test isolés nettoyés.');}}
