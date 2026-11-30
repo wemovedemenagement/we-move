@@ -40,7 +40,7 @@ export function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} We Move Déménagement.</span>
+          <span>© {new Date().getFullYear()} We Move Déménagement. · Site réalisé par <a href="https://vsw-digital.fr/" title="VSW Digital, agence web à Paris">VSW Digital</a></span>
           <div>
             <Link href="/mentions-legales/">Mentions légales</Link>
             <Link href="/politique-confidentialite/">Confidentialité (RGPD)</Link>

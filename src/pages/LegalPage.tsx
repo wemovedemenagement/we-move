@@ -6,6 +6,8 @@ export function LegalPage() {
             Le site WE MOVE est édité par la société <strong>WE MOVE</strong>, société par actions simplifiée spécialisée dans le déménagement de particuliers, le transfert d'entreprises et le stockage en garde-meubles.
           </p><p>
             Activité de transport routier de marchandises soumise aux règles de la Fédération Française des Déménageurs et aux conventions collectives nationales des transports routiers.
+          </p><p>
+            Conception et réalisation du site : <a href="https://vsw-digital.fr/site-internet-demenageur">VSW Digital</a>, 78 avenue des Champs-Élysées, 75008 Paris
           </p> </> },
 { id: 'propriete-intellectuelle', title: 'Propriété intellectuelle', content: <> <p>
             L'ensemble des contenus (textes, logos, photographies documentaires, graphismes, icônes) présents sur le site sont la propriété exclusive de WE MOVE ou de leurs auteurs respectifs sous licence. Toute reproduction ou utilisation non autorisée est passible de poursuites.
