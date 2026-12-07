@@ -7,6 +7,7 @@ import path from 'node:path';
 const suites=[
   'test-maintenance',
   'test-performance',
+  'test-public-delivery',
   'test-crm-deployment',
   'test-planning-queue',
   'test-mission-timeline',

@@ -10,9 +10,15 @@ const origin = new URL(locations[0]).origin;
 const routes = [...Object.keys(SITE_PAGES), ...BLOG_ARTICLES.map(a => `/blog/${a.slug}/`)];
 const titles = new Set();
 const descriptions = new Set();
+const publicHeadings = new Set();
 for (const route of routes) {
   const html = await readFile(path.join('dist', route.slice(1), 'index.html'), 'utf8');
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${route}: exactly one H1`);
+  if (!SITE_PAGES[route]?.noindex) {
+    const heading=html.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    assert.ok(!publicHeadings.has(heading), `${route}: duplicate public H1, check prerendered page content`);
+    publicHeadings.add(heading);
+  }
   assert.equal((html.match(/<title>/g) || []).length, 1, `${route}: exactly one title`);
   assert.equal((html.match(/rel="canonical"/g) || []).length, 1, `${route}: exactly one canonical`);
   assert.ok(html.includes(`rel="canonical" href="${origin + route}"`), `${route}: canonical`);
@@ -26,7 +32,7 @@ for (const route of routes) {
   for (const script of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) JSON.parse(script[1]);
   for (const link of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
     const target = new URL(link[1].replaceAll('&amp;', '&'), origin).pathname;
-    if (target.startsWith('/assets/') || target.startsWith('/images/') || target.startsWith('/documents/') || target === '/favicon.svg') await access(path.join('dist', decodeURIComponent(target)));
+    if (target.startsWith('/assets/') || target.startsWith('/images/') || target.startsWith('/fonts/') || target.startsWith('/documents/') || target === '/favicon.svg') await access(path.join('dist', decodeURIComponent(target)));
     else assert.ok(routes.includes(target), `${route}: link to unknown route ${target}`);
   }
   for (const set of html.matchAll(/srcset="([^"]+)"/gi)) {

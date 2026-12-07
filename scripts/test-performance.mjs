@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import sharp from 'sharp';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import { BLOG_ARTICLES } from '../.prerender/site.mjs';
 
 // Check the complete static dependency graph, not only the entry file:
@@ -36,3 +38,26 @@ const home=await readFile('dist/index.html','utf8');
 assert.match(home,/srcSet="[^"]*we-move-demenagement-paris-hero-640\.webp 640w/i);
 assert.match(home,/sizes="\(min-width: 1024px\) 300px, 45vw"/);
 console.log('Public photos: compressed originals, responsive widths and byte budgets passed.');
+assert.doesNotMatch(home,/fonts\.googleapis\.com|fonts\.gstatic\.com/,'No external font stylesheet in the initial document');
+const fontManifest=JSON.parse(await readFile('dist/fonts/sources.json','utf8'));
+assert.equal(fontManifest.fonts.length,13);
+for(const font of fontManifest.fonts){
+ const bytes=await readFile('dist/fonts/'+font.file);
+ assert.equal(bytes.subarray(0,4).toString(),'wOF2');
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),font.sha256);
+}
+assert.ok(fontManifest.fonts.filter(font=>font.subset==='latin').reduce((sum,font)=>sum+font.bytes,0)<100000);
+assert.equal((home.match(/as="font"/g)||[]).length,3);
+for(const filename of ['outfit-OFL.txt','plus-jakarta-sans-OFL.txt','roboto-slab-LICENSE.txt']) assert.match(await readFile('dist/fonts/'+filename,'utf8'),/OPEN FONT LICENSE|Apache License/);
+const styles=(await Promise.all(manifest['index.html'].css.map(file=>readFile('dist/'+file,'utf8')))).join('\n');
+assert.match(styles,/font-display:swap/);assert.match(styles,/\/fonts\/outfit-latin\.woff2/);
+for(const file of ['dist/index.html',...manifest['index.html'].css.map(file=>'dist/'+file), 'dist/'+manifest['index.html'].file]){
+ assert.ok((await stat(file+'.br')).size<(await stat(file)).size);
+ assert.ok((await stat(file+'.gz')).size<(await stat(file)).size);
+}
+console.log('Public delivery: local fonts, licenses, preloads, integrity and compressed critical files passed.');
+const repeatedPrerender=spawnSync(process.execPath,['scripts/prerender-site.mjs'],{encoding:'utf8',timeout:15000});
+assert.notEqual(repeatedPrerender.status,0);
+assert.match(repeatedPrerender.stderr,/relancer la compilation Vite/);
+assert.equal(await readFile('dist/index.html','utf8'),home,'Rejected prerender must leave pages unchanged');
+console.log('Prerender: reusing a populated template is rejected before any page is overwritten.');

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { crmRouter } from './server/crmApi.mjs';
 import { temporaryUnavailable } from './server/maintenance.mjs';
+import { publicCompression } from './server/publicCompression.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -33,6 +34,7 @@ export function createApp() {
       const queryIndex=req.originalUrl.indexOf('?');
       return res.redirect(301,target+(queryIndex<0?'':req.originalUrl.slice(queryIndex)));
     });
+    app.use(publicCompression(dist));
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     // HTML must never reuse a size/mtime validator across App Hosting builds.
     // Hashed assets retain their immutable caching above.

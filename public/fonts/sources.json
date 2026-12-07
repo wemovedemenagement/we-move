@@ -1,0 +1,109 @@
+{
+  "retrievedAt": "2026-12-07T17:23:39.158Z",
+  "fonts": [
+    {
+      "family": "Outfit",
+      "subset": "latin-ext",
+      "file": "outfit-latin-ext.woff2",
+      "bytes": 14808,
+      "sha256": "0f53d1c03b3918d744a843b5039001ee31695ca1e255e3914188df81beb461e9",
+      "source": "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJuktqQ4E.woff2"
+    },
+    {
+      "family": "Outfit",
+      "subset": "latin",
+      "file": "outfit-latin.woff2",
+      "bytes": 32292,
+      "sha256": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
+      "source": "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJtEtq.woff2"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "subset": "cyrillic-ext",
+      "file": "plus-jakarta-sans-cyrillic-ext.woff2",
+      "bytes": 1716,
+      "sha256": "c46a510ab43925a55ecfe6c2d5fad0ce1902cd48ab276621d41f7afa42e4daee",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko70yyygA.woff2"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "subset": "vietnamese",
+      "file": "plus-jakarta-sans-vietnamese.woff2",
+      "bytes": 8352,
+      "sha256": "b275d1258601dda240fc6a1d4a6cad56e691d898f5cdf1b0e4fd6ca0022d8e40",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko50yyygA.woff2"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "subset": "latin-ext",
+      "file": "plus-jakarta-sans-latin-ext.woff2",
+      "bytes": 21728,
+      "sha256": "38e3b8fd8045048eb311d90170a4429ed2c8f405852dc3d91b5af8452758703f",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko40yyygA.woff2"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "subset": "latin",
+      "file": "plus-jakarta-sans-latin.woff2",
+      "bytes": 27348,
+      "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "cyrillic-ext",
+      "file": "roboto-slab-cyrillic-ext.woff2",
+      "bytes": 32340,
+      "sha256": "1dbd6cd2d04f8b494745edb00a5d680647a941ef0a6a92b5dda2f88484e14ea5",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufA5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "cyrillic",
+      "file": "roboto-slab-cyrillic.woff2",
+      "bytes": 21420,
+      "sha256": "94ab3efd7d4242d5a6034b2ac62c60ece4ac41d408f74b3b993b897b797e11ed",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufJ5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "greek-ext",
+      "file": "roboto-slab-greek-ext.woff2",
+      "bytes": 2224,
+      "sha256": "427f27a4cad5ee713707e1e39456a2cff8d52eb140be1fcc283431b1b419fcef",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufB5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "greek",
+      "file": "roboto-slab-greek.woff2",
+      "bytes": 14856,
+      "sha256": "1f4245774a6de07cf40e8d9f6b152b994793d1746c333b4434728f6ae1f8a712",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufO5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "vietnamese",
+      "file": "roboto-slab-vietnamese.woff2",
+      "bytes": 9980,
+      "sha256": "6774cefbdbcbb36f47b8a3f0aa51bfbeec1d198e3ddfbaf27f1ecdfad251f43c",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufC5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "latin-ext",
+      "file": "roboto-slab-latin-ext.woff2",
+      "bytes": 21188,
+      "sha256": "8ed24f94c25ecf99a50b806ef6ca02988cf8c1d443228ddbd6a8ac99c99df81e",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufD5qW54A.woff2"
+    },
+    {
+      "family": "Roboto Slab",
+      "subset": "latin",
+      "file": "roboto-slab-latin.woff2",
+      "bytes": 34236,
+      "sha256": "50cf7d32c18e1001749b51f1565ef745bc0687b0297b2b13465ed577cc20a8ff",
+      "source": "https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6ufN5qU.woff2"
+    }
+  ]
+}
