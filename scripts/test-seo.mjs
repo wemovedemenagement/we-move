@@ -29,6 +29,14 @@ for (const route of routes) {
     if (target.startsWith('/assets/') || target.startsWith('/images/') || target.startsWith('/documents/') || target === '/favicon.svg') await access(path.join('dist', decodeURIComponent(target)));
     else assert.ok(routes.includes(target), `${route}: link to unknown route ${target}`);
   }
+  for (const set of html.matchAll(/srcset="([^"]+)"/gi)) {
+    for (const candidate of set[1].split(',')) {
+      const [src,width]=candidate.trim().split(/\s+/);
+      assert.match(src,/^\/images\/[a-z0-9-]+\.webp$/);
+      assert.match(width,/^[1-9]\d*w$/);
+      await access(path.join('dist',src));
+    }
+  }
 }
 const missing = await readFile('dist/404.html', 'utf8');
 assert.ok(missing.includes('noindex,follow') && missing.includes('Page introuvable'));

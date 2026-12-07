@@ -13,6 +13,15 @@ try {
   const redirect = await fetch(origin + '/volume?initial=20', { redirect: 'manual' });
   assert.equal(redirect.status, 301);
   assert.equal(redirect.headers.get('location'), '/volume/?initial=20');
+  for (const [source,target] of [['/index.html','/'],['/services/index.html','/services/'],['/blog/checklist-demenagement-paris/index.html?source=guide','/blog/checklist-demenagement-paris/?source=guide']]) {
+    for (const method of ['GET','HEAD']) {
+      const response=await fetch(origin+source,{method,redirect:'manual'});
+      assert.equal(response.status,301,source);
+      assert.equal(response.headers.get('location'),target);
+    }
+  }
+  assert.equal((await fetch(origin+'/page-absente/index.html',{redirect:'manual'})).status,404);
+  assert.equal((await fetch(origin+'/crm/index.html',{redirect:'manual'})).status,200);
   const missing = await fetch(origin + '/page-inconnue/', { headers: { accept: 'text/html' } });
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /noindex,follow/);

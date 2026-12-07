@@ -25,6 +25,14 @@ export function createApp() {
 
   // Serve Static Assets & SPA Client
   if (existsSync(path.join(dist, 'index.html'))) {
+    // Consolidate public HTML aliases before the SPA interprets them as routes.
+    app.use((req,res,next)=>{
+      if (!['GET','HEAD'].includes(req.method) || !/^\/(?:[a-z0-9-]+\/)*index\.html$/.test(req.path) || /^\/(?:crm|demandes)\//.test(req.path)) return next();
+      if (!existsSync(path.join(dist,req.path.slice(1)))) return next();
+      const target=req.path.slice(0,-'index.html'.length);
+      const queryIndex=req.originalUrl.indexOf('?');
+      return res.redirect(301,target+(queryIndex<0?'':req.originalUrl.slice(queryIndex)));
+    });
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     // HTML must never reuse a size/mtime validator across App Hosting builds.
     // Hashed assets retain their immutable caching above.
