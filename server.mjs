@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { crmRouter } from './server/crmApi.mjs';
+import { temporaryUnavailable } from './server/maintenance.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -14,6 +15,10 @@ export function createApp() {
     res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin'});
     next();
   });
+  if (process.env.SITE_MAINTENANCE === 'true') {
+    app.use(temporaryUnavailable);
+    return app;
+  }
   app.use(express.json({ limit: '32kb' }));
 
   app.use(crmRouter());

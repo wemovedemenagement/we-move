@@ -53,6 +53,15 @@ const io = {
   async checkPublic() {
     const read = path => fetch(target.origin+path,{redirect:'error',signal:AbortSignal.timeout(30000)});
     const html = await read('/crm/');const text = await html.text();
+    if (html.status===503 && html.headers.get('x-wemove-maintenance')==='1') {
+      if (!/no-store/.test(html.headers.get('cache-control')||'') || !text.includes('Un instant de pause.')) throw new Error('Page de veille CRM inattendue.');
+      for (const path of ['/', '/devis/', '/api/crm/session', '/api/quotes']) {
+        const response=await read(path);
+        if(response.status!==503 || response.headers.get('x-wemove-maintenance')!=='1' || !/no-store/.test(response.headers.get('cache-control')||'')) throw new Error('Veille incomplète : '+path);
+        await response.arrayBuffer();
+      }
+      return {htmlStatus:503,maintenance:true,publicSiteUnavailable:true,crmUnavailable:true,apiUnavailable:true,cache:'no-store'};
+    }
     const entry = text.match(/src="(\/assets\/index-[A-Za-z0-9_-]+\.js)"/)?.[1];
     if (html.status!==200 || !entry || !/no-store/.test(html.headers.get('cache-control')||'')) throw new Error('HTML public du CRM ou cache inattendu.');
     const asset = await read(entry);await asset.arrayBuffer();if(!asset.ok)throw new Error('Asset principal inaccessible.');

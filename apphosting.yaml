@@ -3,6 +3,10 @@ scripts:
   buildCommand: npm run build
   runCommand: npm start
 env:
+  # Temporary pause of both public pages and CRM/API. Set false to restore access.
+  - variable: SITE_MAINTENANCE
+    value: "true"
+    availability: [RUNTIME]
   - variable: VITE_SITE_URL
     value: https://we-move.fr
     availability: [BUILD, RUNTIME]
