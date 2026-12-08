@@ -1435,6 +1435,9 @@ p.eyebrow { margin-bottom:24px; }
 .seo-content-heading { max-width:850px; }
 .seo-content-heading h2 { font-size:clamp(27px,3vw,38px); font-weight:500; line-height:1.18; letter-spacing:-.8px; margin:18px 0; }
 .seo-content-heading > p:last-child,.seo-content-grid p { font-size:13px; line-height:1.95; color:#607365; }
+.seo-context-link { color:inherit; font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.seo-context-link:hover { text-decoration-thickness:2px; }
+.seo-context-link:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:2px; }
 .seo-content-grid { display:grid; grid-template-columns:1fr 1fr; gap:45px; margin-top:30px; }
 .seo-content-grid h3 { font-size:21px; font-weight:500; margin-bottom:12px; }
 .seo-content-links { display:flex; flex-wrap:wrap; gap:20px 30px; margin-top:30px; padding-top:24px; border-top:1px solid #e0e6d9; }

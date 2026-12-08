@@ -18,7 +18,7 @@ export function SeoContent({ pathname }: { pathname: string }) {
             const Icon = index === 0 ? Boxes : PackageCheck;
             return <article className="housing-guide-card" key={section.title}>
               <div className="housing-guide-card-top"><span className="housing-guide-icon"><Icon size={27} strokeWidth={1.3} aria-hidden="true" /></span><span className="housing-guide-step">0{index + 1} <i /> {index === 0 ? 'FAIRE LE POINT' : 'CHOISIR SEREINEMENT'}</span></div>
-              <h3>{section.title}</h3><p>{section.text}</p>
+              <h3>{section.title}</h3><p>{section.text}{section.relatedLink && <> <Link href={section.relatedLink.href} className="seo-context-link">{section.relatedLink.label}</Link>.</>}</p>
               <div className="housing-guide-takeaway"><KeyRound size={19} strokeWidth={1.4} aria-hidden="true" /><span>{index === 0 ? 'Le bon réflexe' : 'À garder en tête'}<strong>{index === 0 ? 'Photographiez les meubles et les accès délicats.' : 'Comparez ce qui est inclus, autant que le prix.'}</strong></span></div>
             </article>;
           })}
@@ -49,7 +49,7 @@ export function SeoContent({ pathname }: { pathname: string }) {
             return <article className="project-guide-card" key={section.title}>
               <div className="project-guide-card-top"><span className="project-guide-icon"><Icon size={27} strokeWidth={1.35} aria-hidden="true" /></span><span className="project-guide-number" aria-hidden="true">0{index + 1}</span></div>
               <p className="project-guide-caption">{index === 0 ? 'LE POINT DE DÉPART' : 'LA BONNE FORMULE'}</p>
-              <h3>{section.title}</h3><p className="project-guide-description">{section.text}</p>
+              <h3>{section.title}</h3><p className="project-guide-description">{section.text}{section.relatedLink && <> <Link href={section.relatedLink.href} className="seo-context-link">{section.relatedLink.label}</Link>.</>}</p>
               <ul className="project-guide-details" aria-label={index === 0 ? 'Les accès à repérer' : 'Les besoins à préciser'}>{details.map(detail => <li key={detail}>{detail}</li>)}</ul>
             </article>;
           })}
@@ -76,7 +76,7 @@ export function SeoContent({ pathname }: { pathname: string }) {
           {content.sections.map(section => (
             <div key={section.title}>
               <h3>{section.title}</h3>
-              <p>{section.text}</p>
+              <p>{section.text}{section.relatedLink && <> <Link href={section.relatedLink.href} className="seo-context-link">{section.relatedLink.label}</Link>.</>}</p>
             </div>
           ))}
         </div>
