@@ -5,7 +5,7 @@ const server = createApp().listen(0, '127.0.0.1');
 await new Promise(resolve => server.once('listening', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 try {
-  for (const route of ['/', '/demenagement-particuliers/', '/blog/checklist-demenagement-paris/', '/volume/?initial=20', '/robots.txt', '/sitemap.xml']) {
+  for (const route of ['/', '/demenagement-particuliers/', '/demenagement-boulogne-billancourt/', '/blog/checklist-demenagement-paris/', '/volume/?initial=20', '/robots.txt', '/sitemap.xml']) {
     const response = await fetch(origin + route);
     assert.equal(response.status, 200, route);
     if (route.endsWith('/')) assert.match(await response.text(), /<h1[ >]/);

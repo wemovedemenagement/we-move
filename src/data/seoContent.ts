@@ -66,7 +66,7 @@ export const SEO_CONTENT: Record<string, SeoContentEntry> = {
       { title: 'Une organisation pour chaque adresse', text: 'Relevez les étages, ascenseurs, cours, voies d’accès et possibilités de stationnement au départ et à l’arrivée. Les règles d’accès à un immeuble et les éventuelles démarches sur la voirie doivent être vérifiées auprès des interlocuteurs concernés pour chacune des deux adresses.' },
       { title: 'Au-delà de l’Île-de-France', text: 'Pour quitter la région parisienne, précisez la date de libération du logement et celle à laquelle la livraison est possible. Un inventaire à jour permet d’étudier le transport et, si nécessaire, une période de stockage. Le calendrier se définit avec l’équipe selon le trajet et les prestations retenues.' },
     ],
-    links: [{ href: '/demenagement-particuliers/', label: 'Déménager mon logement' }, { href: '/demenagement-entreprises/', label: 'Transférer mon entreprise' }, { href: '/devis/', label: 'Faire étudier mon trajet' }],
+    links: [{ href: '/demenagement-particuliers/', label: 'Déménager mon logement' }, { href: '/demenagement-entreprises/', label: 'Transférer mon entreprise' }, { href: '/demenagement-boulogne-billancourt/', label: 'Déménager à Boulogne-Billancourt' }, { href: '/devis/', label: 'Faire étudier mon trajet' }],
   },
   '/volume/': {
     eyebrow: 'COMPRENDRE VOTRE ESTIMATION',

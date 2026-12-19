@@ -64,6 +64,8 @@ export const Breadcrumb: React.FC = () => {
         ];
       case '/secteurs/':
         return [{ label: 'Accueil', href: '/' }, { label: 'Nos secteurs' }];
+      case '/demenagement-boulogne-billancourt/':
+        return [{ label: 'Accueil', href: '/' }, { label: 'Nos secteurs', href: '/secteurs/' }, { label: 'Boulogne-Billancourt' }];
       case '/blog/':
         return [{ label: 'Accueil', href: '/' }, { label: 'Conseils & guides' }];
       case '/volume/':

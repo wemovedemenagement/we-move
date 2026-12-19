@@ -26,6 +26,7 @@ const ServiceStockagePage = lazy(() => import('./pages/ServiceStockagePage').the
 const ServiceMonteMeublesPage = lazy(() => import('./pages/ServiceMonteMeublesPage').then(module => ({ default: module.ServiceMonteMeublesPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then(module => ({ default: module.AboutPage })));
 const SectorsPage = lazy(() => import('./pages/SectorsPage').then(module => ({ default: module.SectorsPage })));
+const BoulogneMovePage = lazy(() => import('./pages/BoulogneMovePage').then(module => ({ default: module.BoulogneMovePage })));
 const BlogPage = lazy(() => import('./pages/BlogPage').then(module => ({ default: module.BlogPage })));
 const VolumePage = lazy(() => import('./pages/VolumePage').then(module => ({ default: module.VolumePage })));
 const QuotePage = lazy(() => import('./pages/QuotePage').then(module => ({ default: module.QuotePage })));
@@ -61,6 +62,8 @@ function PageSwitch() {
         return <AboutPage />;
       case '/secteurs/':
         return <SectorsPage />;
+      case '/demenagement-boulogne-billancourt/':
+        return <BoulogneMovePage />;
       case '/blog/':
         return <BlogPage />;
       case '/volume/':
