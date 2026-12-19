@@ -485,6 +485,24 @@ p.eyebrow { margin-bottom:24px; }
 .sectors-directory-foot > span { display:flex; align-items:center; gap:10px; font-size:11px; color:#7a887b; line-height:1.7; }
 .sectors-directory-foot svg { flex-shrink:0; }
 .sectors-directory-foot .text-link { white-space:nowrap; }
+.sectors-reference-shortcut { margin:-8px 0 24px; font-size:12px; color:#397086; }
+.sectors-reference-shortcut a { display:inline-flex; align-items:center; gap:9px; text-decoration:underline; text-underline-offset:4px; }
+.sectors-reference { padding-bottom:70px; scroll-margin-top:110px; }
+.sectors-reference-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; margin-top:30px; }
+.sectors-reference-item { border:1px solid #dfe7df; border-radius:14px; background:#fff; overflow:hidden; }
+.sectors-reference-item summary { display:flex; align-items:center; gap:14px; padding:20px; cursor:pointer; list-style:none; }
+.sectors-reference-item summary::-webkit-details-marker { display:none; }
+.sectors-reference-item summary strong { flex:1; min-width:0; font-size:18px; font-weight:500; }
+.sectors-reference-item summary > svg { flex-shrink:0; color:#6b8576; }
+.sectors-reference-item[open] summary > svg { transform:rotate(180deg); }
+.sectors-reference-item summary:focus-visible { outline:2px solid #397086; outline-offset:-4px; border-radius:14px; }
+.sectors-reference-body { padding:0 20px 22px; color:#607365; font-size:13px; line-height:1.9; }
+.sectors-reference-body p { margin-bottom:16px; }
+.sectors-reference-label { font-weight:600; color:#394f46; }
+.sectors-reference-paris { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; list-style:none; margin:0 0 20px; padding:0; }
+.sectors-reference-paris li { min-width:0; line-height:1.5; }
+.sectors-reference-paris li > span { display:block; font-size:10px; color:#7a8e7c; }
+@media(max-width:639px) { .sectors-reference { padding-bottom:50px; scroll-margin-top:90px; }.sectors-reference-grid { grid-template-columns:1fr; }.sectors-reference-item summary { padding:18px; gap:12px; }.sectors-reference-item summary strong { font-size:17px; }.sectors-reference-body { padding-inline:18px; } }
 .sectors-expertise { padding-block:80px; background:var(--wm-paper); }
 .sectors-expertise-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:45px; margin-top:45px; }
 .sectors-expertise-grid article { border-top:1px solid #d7dfd4; padding-top:24px; }
