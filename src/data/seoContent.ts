@@ -16,7 +16,7 @@ export const SEO_CONTENT: Record<string, SeoContentEntry> = {
       { title: 'Décrire les deux adresses', text: 'Indiquez les étages, les dimensions utiles de l’ascenseur, la présence d’une cour et la distance entre le camion et l’entrée. Un accès simple à destination peut demander une autre organisation au départ. Photos et dimensions aident à comprendre ces différences.', relatedLink: { href: '/demenagement-longue-distance/', label: 'Préparer un départ vers une autre région' } },
       { title: 'Choisir les prestations utiles', text: 'Commencez par inventorier les biens à transporter, puis précisez ce que vous souhaitez préparer vous-même : cartons, objets fragiles ou démontage. Le devis permet de définir le périmètre retenu, les moyens nécessaires et les éventuelles options de stockage ou de monte-meubles.', relatedLink: { href: '/stockage-garde-meubles/', label: 'Prévoir un garde-meubles entre deux adresses' } },
     ],
-    links: [{ href: '/demenagement-particuliers/', label: 'Déménagement de particuliers' }, { href: '/demenagement-entreprises/', label: 'Transfert de bureaux' }, { href: '/secteurs/', label: 'Nos secteurs en Île-de-France' }],
+    links: [{ href: '/demenagement-particuliers/', label: 'Déménagement de particuliers' }, { href: '/demenagement-entreprises/', label: 'Transfert de bureaux à Paris et en IDF' }, { href: '/secteurs/', label: 'Nos secteurs en Île-de-France' }],
   },
   '/demenagement-particuliers/': {
     eyebrow: 'LES REPÈRES POUR VOTRE LOGEMENT',
