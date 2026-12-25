@@ -20,7 +20,7 @@ export const ARTICLE_CATALOG = [
   "shortTitle": "Calculer son volume de déménagement en m³",
   "category": "Organisation",
   "alt": "Meubles et cartons préparés pour le transport",
-  "excerpt": "Une méthode simple, pièce par pièce, pour préparer une estimation utile et choisir des moyens adaptés."
+  "excerpt": "Calculez votre volume de déménagement en m³ : meubles, cartons et bureaux. Découvrez la méthode, les exemples et les limites à vérifier avant de choisir un véhicule."
 }, image: image0 },
   { ...{
   "slug": "monte-meuble-passage-difficile",

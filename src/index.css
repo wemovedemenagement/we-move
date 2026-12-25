@@ -1465,6 +1465,16 @@ p.eyebrow { margin-bottom:24px; }
 .article-resources a { display:block; font-size:12px; line-height:1.8; margin-top:10px; text-decoration:underline; text-underline-offset:3px; color:var(--wm-ink); }
 @media(max-width:767px) { .seo-content { padding:40px 0; }.seo-content-grid { grid-template-columns:1fr; gap:25px; }.seo-content-links { flex-direction:column; gap:14px; } }
 .article-comparison { margin-block:35px; border:1px solid #dce3d4; border-radius:8px; overflow:hidden; }
+.volume-guide-example { padding:22px; background:#f3f5ef; border:1px solid #dce3d4; border-radius:8px; margin-block:25px; }
+.volume-guide-example h3 { font-family:Outfit,sans-serif; font-size:23px; font-weight:500; line-height:1.3; margin:12px 0; }
+.volume-guide-example table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; line-height:1.7; margin-block:20px; }
+.volume-guide-example caption { text-align:left; font-size:12px; padding-bottom:12px; }
+.volume-guide-example th,.volume-guide-example td { padding:14px 8px; border-bottom:1px solid #d6dfd0; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+.volume-guide-example th { font-weight:500; }
+.volume-guide-example th:last-child,.volume-guide-example td { width:28%; text-align:right; }
+.volume-guide-example small { display:block; font-size:11px; font-weight:400; margin-top:5px; }
+.volume-guide-example tfoot { font-weight:600; }
+@media(max-width:639px) { .volume-guide-example { padding:16px; }.volume-guide-example th,.volume-guide-example td { padding-inline:4px; } }
 .article-comparison table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; line-height:1.8; }
 .article-comparison caption { text-align:left; font-family:Outfit,sans-serif; font-size:24px; font-weight:500; padding:22px; background:#eef2e6; color:var(--wm-ink); }
 .article-comparison th,.article-comparison td { padding:15px 20px; text-align:left; vertical-align:top; border-bottom:1px solid #e1e6db; overflow-wrap:anywhere; }
