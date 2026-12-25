@@ -899,6 +899,8 @@ p.eyebrow { margin-bottom:24px; }
 .expertise-service li { display:flex; align-items:flex-start; gap:10px; font-size:12px; line-height:1.65; }
 .expertise-service li svg { flex-shrink:0; margin-top:2px; color:#849778; }
 .expertise-scope { display:block; font-size:10px; line-height:1.7; color:#738074; margin-top:15px; }
+.expertise-area-link { display:flex; margin-top:22px; }
+.expertise-faq details > .text-link { margin:0 0 22px; font-size:12px; }
 .expertise-service-links { display:flex; flex-wrap:wrap; gap:20px; align-items:center; margin-top:27px; }
 .expertise-service-links .text-link { font-size:13px; }
 .expertise-service-links > a:last-child { display:flex; align-items:center; gap:6px; font-size:11px; color:#65776e; }
