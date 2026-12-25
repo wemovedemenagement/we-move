@@ -28,11 +28,16 @@ export function createApp() {
   if (existsSync(path.join(dist, 'index.html'))) {
     // Consolidate public HTML aliases before the SPA interprets them as routes.
     app.use((req,res,next)=>{
-      if (!['GET','HEAD'].includes(req.method) || !/^\/(?:[a-z0-9-]+\/)*index\.html$/.test(req.path) || /^\/(?:crm|demandes)\//.test(req.path)) return next();
+      if (!['GET','HEAD'].includes(req.method)) return next();
+      // The former Paris landing page is covered by the current Paris/IDF homepage.
+      // Keep this mapping exact; retired shop pages and unknown URLs remain 404s.
+      const queryIndex=req.originalUrl.indexOf('?');
+      const query=queryIndex<0?'':req.originalUrl.slice(queryIndex);
+      if (['/demenagement-paris','/demenagement-paris/','/demenagement-paris/index.html'].includes(req.path)) return res.redirect(301,'/'+query);
+      if (!/^\/(?:[a-z0-9-]+\/)*index\.html$/.test(req.path) || /^\/(?:crm|demandes)\//.test(req.path)) return next();
       if (!existsSync(path.join(dist,req.path.slice(1)))) return next();
       const target=req.path.slice(0,-'index.html'.length);
-      const queryIndex=req.originalUrl.indexOf('?');
-      return res.redirect(301,target+(queryIndex<0?'':req.originalUrl.slice(queryIndex)));
+      return res.redirect(301,target+query);
     });
     app.use(publicCompression(dist));
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));

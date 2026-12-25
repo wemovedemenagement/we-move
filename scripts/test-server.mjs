@@ -21,6 +21,23 @@ try {
     }
   }
   assert.equal((await fetch(origin+'/page-absente/index.html',{redirect:'manual'})).status,404);
+  for (const source of ['/demenagement-paris','/demenagement-paris/','/demenagement-paris/index.html']) {
+    for (const method of ['GET','HEAD']) {
+      const query='?utm_source=ancien%20lien&ref=paris';
+      const response=await fetch(origin+source+query,{method,redirect:'manual'});
+      assert.equal(response.status,301,method+' '+source);
+      assert.equal(response.headers.get('location'),'/'+query);
+      if(method==='HEAD')assert.equal(await response.text(),'');
+    }
+    const followed=await fetch(origin+source+'?ref=paris');
+    assert.equal(followed.status,200);
+    assert.equal(followed.url,origin+'/?ref=paris');
+    assert.match(await followed.text(),/<link rel="canonical" href="https:\/\/we-move\.fr\/"/);
+  }
+  for (const route of ['/demenagement-parisien/','/demenagement-paris/extra','/boutique/','/produit/carton-barrel-et-croisillons-verres/','/wp-content/themes/Divi/images']) {
+    assert.equal((await fetch(origin+route,{redirect:'manual'})).status,404,route);
+  }
+  assert.equal((await fetch(origin+'/demenagement-paris/',{method:'POST',redirect:'manual'})).status,404);
   assert.equal((await fetch(origin+'/crm/index.html',{redirect:'manual'})).status,200);
   const missing = await fetch(origin + '/page-inconnue/', { headers: { accept: 'text/html' } });
   assert.equal(missing.status, 404);
