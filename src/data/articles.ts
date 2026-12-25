@@ -58,7 +58,7 @@ export const BLOG_ARTICLES = [...BASE_ARTICLES, BUDGET_ARTICLE, STAIRS_ARTICLE].
     'monte-meuble-passage-difficile': [0, 3, 1, 4, 5, 2],
     'transfert-entreprise-continuite-activite': [0, 4, 5, 1, 3, 6, 2],
     'garder-meubles-securise-paris': [0, 3, 4, 2, 1, 5],
-    'proteger-objets-fragiles-demenagement': [0, 3, 1, 4, 2, 5],
+    'proteger-objets-fragiles-demenagement': [0, 6, 3, 1, 4, 2, 5],
   };
   const order = sectionOrder[article.slug];
   return { ...ARTICLE_CATALOG.find(item => item.slug === article.slug)!, sections: order ? order.map(index => sections[index]) : sections };

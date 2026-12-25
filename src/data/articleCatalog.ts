@@ -48,11 +48,11 @@ export const ARTICLE_CATALOG = [
 }, image: image3 },
   { ...{
   "slug": "proteger-objets-fragiles-demenagement",
-  "title": "Comment emballer la vaisselle et les objets fragiles avant un déménagement ?",
-  "shortTitle": "Emballer sa vaisselle et ses objets fragiles",
+  "title": "Déménagement d’objets fragiles : comment emballer vaisselle, verres et miroirs ?",
+  "shortTitle": "Déménagement objets fragiles : emballage et conseils",
   "category": "Emballage",
   "alt": "Protection soignée d’un meuble avec une couverture",
-  "excerpt": "De petits gestes utiles pour limiter les mouvements et mieux protéger ce qui compte pour vous."
+  "excerpt": "Préparez vos objets fragiles pour le déménagement : vaisselle, verres, miroirs et écrans. Choisissez les protections et vérifiez qui emballe dans votre formule."
 }, image: image4 },
   { ...{
   "slug": "prix-demenagement-paris-devis",
