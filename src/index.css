@@ -1480,6 +1480,8 @@ p.eyebrow { margin-bottom:24px; }
 .article-comparison th,.article-comparison td { padding:15px 20px; text-align:left; vertical-align:top; border-bottom:1px solid #e1e6db; overflow-wrap:anywhere; }
 .article-comparison thead th { font-weight:600; background:#f7f8f3; }
 .article-comparison tbody th { width:40%; font-weight:500; color:var(--wm-ink); }
+.transfer-guide-checklist th:first-child { width:33%; }
+@media(max-width:639px) { .transfer-guide-checklist th,.transfer-guide-checklist td { padding:12px 10px; } }
 .article-comparison td { color:#607365; }
 .article-comparison tr:last-child :is(th,td) { border-bottom:0; }
 @media(max-width:600px) { .article-comparison :is(th,td) { padding:12px; font-size:11px; }.article-comparison caption { padding:18px; font-size:22px; } }

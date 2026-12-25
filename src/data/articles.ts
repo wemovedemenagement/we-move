@@ -56,7 +56,7 @@ export const BLOG_ARTICLES = [...BASE_ARTICLES, BUDGET_ARTICLE, STAIRS_ARTICLE].
     'checklist-demenagement-paris': [0, 3, 1, 4, 5, 2],
     'comment-estimer-volume-m3': [0, 1, 3, 4, 6, 7, 5, 2],
     'monte-meuble-passage-difficile': [0, 3, 1, 4, 5, 2],
-    'transfert-entreprise-continuite-activite': [0, 3, 4, 1, 5, 2],
+    'transfert-entreprise-continuite-activite': [0, 4, 5, 1, 3, 6, 2],
     'garder-meubles-securise-paris': [0, 3, 4, 2, 1, 5],
     'proteger-objets-fragiles-demenagement': [0, 3, 1, 4, 2, 5],
   };

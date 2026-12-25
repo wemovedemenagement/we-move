@@ -33,10 +33,10 @@ export const ARTICLE_CATALOG = [
   { ...{
   "slug": "transfert-entreprise-continuite-activite",
   "title": "Transfert de bureaux : organiser le déménagement de son entreprise",
-  "shortTitle": "Bien préparer le transfert de ses bureaux",
+  "shortTitle": "Transfert de bureaux à Paris : checklist déménagement",
   "category": "Entreprises",
   "alt": "Organisation du transfert de bureaux",
-  "excerpt": "Inventaire, repérage des postes et calendrier partagé : une préparation claire pour vos équipes."
+  "excerpt": "Préparez votre transfert de bureaux à Paris et en Île-de-France : inventaire, accès, informatique et reprise. Une checklist pour coordonner votre déménagement."
 }, image: image2 },
   { ...{
   "slug": "garder-meubles-securise-paris",
