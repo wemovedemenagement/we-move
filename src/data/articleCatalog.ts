@@ -40,11 +40,11 @@ export const ARTICLE_CATALOG = [
 }, image: image2 },
   { ...{
   "slug": "garder-meubles-securise-paris",
-  "title": "Garde-meubles en Île-de-France : comment choisir son stockage ?",
-  "shortTitle": "Choisir un garde-meubles en Île-de-France",
+  "title": "Comment choisir un garde-meubles à Paris et en Île-de-France ?",
+  "shortTitle": "Choisir un garde-meubles à Paris : accès et budget",
   "category": "Stockage",
   "alt": "Espaces individuels de stockage de mobilier",
-  "excerpt": "Durée, accès et préparation du mobilier : les bonnes questions avant de stocker vos affaires."
+  "excerpt": "Garde-meubles à Paris ou en Île-de-France : comparez le volume, les accès, le coût total, les conditions de conservation et la restitution avant de choisir."
 }, image: image3 },
   { ...{
   "slug": "proteger-objets-fragiles-demenagement",
