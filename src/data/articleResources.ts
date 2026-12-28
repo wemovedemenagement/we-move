@@ -1,6 +1,7 @@
 export const ARTICLE_RESOURCES: Record<string, { label: string; href: string; external?: boolean }[]> = {
   'demenagement-sans-ascenseur-paris': [
     { label: 'Nos formules pour déménager un appartement', href: '/demenagement-particuliers/' },
+    { label: 'Estimer le volume du mobilier à transporter', href: '/volume/' },
     { label: 'Faire étudier un passage par monte-meubles', href: '/location-monte-meubles/' },
     { label: 'Comprendre les postes du devis', href: '/blog/prix-demenagement-paris-devis/' },
     { label: 'Stationnement et monte-meubles : démarches de la Ville de Paris', href: 'https://www.paris.fr/pages/faq-demenagements-4404', external: true },

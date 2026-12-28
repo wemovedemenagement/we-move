@@ -65,9 +65,9 @@ export const ARTICLE_CATALOG = [
   { ...{
   "slug": "demenagement-sans-ascenseur-paris",
   "title": "Déménagement sans ascenseur à Paris : préparer les accès et le mobilier",
-  "shortTitle": "Déménager sans ascenseur : les bons repères",
+  "shortTitle": "Déménagement sans ascenseur à Paris : accès et devis",
   "category": "Accès & équipement",
   "alt": "Mobilier protégé pour un déménagement",
-  "excerpt": "Étages, escaliers étroits, meubles encombrants : les informations à réunir pour organiser un déménagement sans ascenseur à Paris et en Île-de-France."
+  "excerpt": "Déménagement sans ascenseur à Paris : escaliers, meubles encombrants, monte-meubles et devis. Préparez les informations d’accès aux deux logements."
 }, image: image4 }
 ];

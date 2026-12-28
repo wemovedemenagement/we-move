@@ -1531,6 +1531,15 @@ p.eyebrow { margin-bottom:24px; }
 .article-comparison td { color:#607365; }
 .article-comparison tr:last-child :is(th,td) { border-bottom:0; }
 @media(max-width:600px) { .article-comparison :is(th,td) { padding:12px; font-size:11px; }.article-comparison caption { padding:18px; font-size:22px; } }
+@media(max-width:600px) {
+  .stairs-access-brief table,.stairs-access-brief tbody,.stairs-access-brief caption { display:block; }
+  .stairs-access-brief thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .stairs-access-brief tbody tr { display:grid; grid-template-columns:1fr; border-bottom:1px solid #e1e6db; }
+  .stairs-access-brief tbody tr:last-child { border-bottom:0; }
+  .stairs-access-brief tbody :is(th,td) { display:block; width:auto; border:0; padding:16px 18px; font-size:13px; }
+  .stairs-access-brief tbody th { padding-bottom:0; }
+  .stairs-access-brief tbody td { padding-top:7px; }
+}
 
 
 /* Home: an editorial preparation guide. */
