@@ -1,0 +1,15 @@
+import { ArrowUpRight, CalendarDays, ClipboardList } from 'lucide-react';
+import { Link } from '../router';
+
+export function MilitaryMoveGuide() {
+  return <section className="military-move-guide wm-container" aria-labelledby="military-move-guide-title">
+    <p className="eyebrow">MUTATION ET CHANGEMENT DE LOGEMENT</p>
+    <h2 id="military-move-guide-title">Deux sujets à coordonner.<br/><em>Un départ mieux préparé.</em></h2>
+    <p className="military-move-intro">Pour un gendarme ou un militaire qui déménage à Paris, en Île-de-France ou vers une autre région, le calendrier du transport et les démarches administratives avancent ensemble. Ils demandent toutefois des validations distinctes.</p>
+    <div className="military-move-cards">
+      <article><span className="military-move-card-icon"><ClipboardList size={24} strokeWidth={1.4}/></span><p className="eyebrow">AVEC VOTRE SERVICE GESTIONNAIRE</p><h3>Clarifier le dossier administratif.</h3><ul><li>Faire confirmer les conditions applicables à votre changement de résidence.</li><li>Demander les pièces, les mentions du devis et les étapes de validation attendues.</li><li>Vérifier les modalités financières avant de vous engager.</li></ul><p>Le devis WE MOVE décrit la prestation proposée. Il ne vaut pas accord de prise en charge par l’administration.</p><a className="text-link" href="https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000045935225">Consulter le cadre officiel des frais de changement de résidence <ArrowUpRight size={16}/></a></article>
+      <article><span className="military-move-card-icon"><CalendarDays size={24} strokeWidth={1.4}/></span><p className="eyebrow">AVEC VOTRE DÉMÉNAGEUR</p><h3>Définir la prestation et les dates.</h3><ul><li>Inventorier le mobilier et les cartons pour estimer le volume à transporter.</li><li>Décrire les accès, le stationnement et les éventuelles autorisations aux deux logements.</li><li>Préciser les tâches confiées à l’équipe et les dates possibles de chargement et de livraison.</li></ul><p>Les moyens et le créneau se confirment avec l’équipe. Une demande de devis ne constitue pas une réservation.</p><Link className="text-link" href="/demenagement-longue-distance/">Préparer un départ vers une autre région <ArrowUpRight size={16}/></Link></article>
+    </div>
+    <div className="military-move-project"><div><p className="eyebrow">DES CLÉS REMISES PLUS TARD ?</p><h3>Signalez l’intervalle entre les deux logements.</h3><p>Communiquez les dates connues et celles qui restent à confirmer. Si le départ précède l’entrée dans le nouveau logement, un stockage temporaire et une livraison différée peuvent être étudiés ; leur disponibilité et leur coût doivent être précisés dans la proposition.</p><p className="military-move-privacy">Pour le premier échange, les informations sur les biens, les accès et les dates suffisent : ne joignez pas d’ordre de mutation ni de document professionnel sensible dans le formulaire public.</p></div><Link className="wm-button" href="/devis/?projet=Gendarmes%20%26%20militaires">Préparer mon devis de mutation <ArrowUpRight size={17}/></Link></div>
+  </section>;
+}
