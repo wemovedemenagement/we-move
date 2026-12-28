@@ -391,6 +391,21 @@ p.eyebrow { margin-bottom:24px; }
 .about-local .eyebrow { font-size:8px; margin-bottom:12px; }
 .about-local p:not(.eyebrow) { max-width:600px; font-size:12px; margin-top:15px; }
 .about-local .text-link { white-space:nowrap; }
+.about-project-guide { padding-block:15px 65px; }
+.about-project-heading { display:grid; grid-template-columns:1fr 1fr; gap:45px; align-items:end; }
+.about-project-heading .eyebrow { margin-bottom:18px; }
+.about-project-heading > p { font-size:14px; line-height:1.9; color:#697a7c; }
+.about-project-services { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:32px; }
+.about-project-services > a { display:flex; align-items:flex-start; gap:18px; padding:25px; border:1px solid var(--wm-line); border-radius:16px; transition:background .2s,border-color .2s; }
+.about-project-services > a:hover { background:#f4f7f0; border-color:#c8d7c6; }
+.about-project-services > a:focus-visible { outline:2px solid var(--wm-blue); outline-offset:4px; }
+.about-project-services svg { flex-shrink:0; color:#718b77; margin-top:3px; }
+.about-project-services > a > div { flex:1; min-width:0; }
+.about-project-services h3 { font-family:Outfit,sans-serif; font-size:24px; font-weight:500; line-height:1.25; }
+.about-project-services p { font-size:13px; line-height:1.9; color:#697a7c; margin-top:12px; }
+.about-project-contact { display:flex; align-items:center; gap:28px; flex-wrap:wrap; margin-top:28px; }
+@media(max-width:800px) { .about-project-heading { grid-template-columns:1fr; gap:24px; }.about-project-services { grid-template-columns:1fr; } }
+@media(max-width:479px) { .about-project-services > a { padding:22px; gap:14px; }.about-project-services h3 { font-size:23px; }.about-project-contact { flex-direction:column; align-items:flex-start; gap:23px; }.about-project-contact .wm-button { white-space:normal; }.about-project-guide { padding-bottom:45px; } }
 .about-partner { padding-bottom:64px; }
 .about-partner-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:24px; padding:32px; background:var(--wm-paper); border:1px solid var(--wm-line); border-radius:12px; }
 .about-partner-icon { display:grid; place-items:center; width:52px; height:52px; color:var(--wm-blue); background:#e8f1f3; border-radius:12px; }
