@@ -1861,6 +1861,20 @@ p.eyebrow { margin-bottom:24px; }
 .specific-preparation h3 { font-size:23px; font-family:Outfit,sans-serif; line-height:1.3; margin:20px 0 16px; font-weight:500; }
 .specific-preparation p,.specific-next p { font-size:14px; line-height:1.9; color:#5d7275; }
 .specific-preparation .text-link { margin-top:20px; font-size:12px; line-height:1.7; }
+.heavy-move-guide { padding-block:65px; }
+.heavy-move-overview { display:grid; grid-template-columns:.85fr 1.15fr; gap:65px; }
+.heavy-move-overview > div > p:last-child,.heavy-object-details dd,.heavy-move-brief p:not(.eyebrow) { font-size:14px; line-height:1.9; color:#5d7275; margin-top:20px; }
+.heavy-object-details { margin:0; border-top:1px solid #dfe6dc; }
+.heavy-object-details > div { padding:24px 0; border-bottom:1px solid #dfe6dc; }
+.heavy-object-details dt { display:flex; gap:20px; align-items:baseline; font-family:Outfit,sans-serif; font-size:25px; line-height:1.3; }
+.heavy-object-details dt span { font-family:var(--font-sans); font-size:11px; color:#73896e; }
+.heavy-object-details dd { margin:14px 0 0 34px; }
+.heavy-move-brief { display:flex; align-items:center; gap:45px; margin-top:35px; padding:32px; border-radius:18px; background:#eef3e7; }
+.heavy-move-brief > div { flex:1; }.heavy-move-brief .eyebrow { margin-bottom:15px; }
+.heavy-move-brief h3 { font-family:Outfit,sans-serif; font-size:27px; font-weight:500; line-height:1.3; }
+.heavy-move-brief ul { padding-left:19px; margin-top:18px; font-size:13px; line-height:1.9; color:#5d7275; }.heavy-move-brief .wm-button { flex-shrink:0; font-size:12px; }
+@media(max-width:900px) { .heavy-move-overview { gap:35px; }.heavy-move-brief { flex-direction:column; align-items:flex-start; gap:24px; } }
+@media(max-width:639px) { .heavy-move-guide { padding-block:45px; }.heavy-move-overview { grid-template-columns:1fr; gap:25px; }.heavy-object-details dd { margin-left:0; }.heavy-move-brief { padding:24px; }.heavy-move-brief .wm-button { white-space:normal; line-height:1.6; } }
 .art-move-guide { padding-block:65px; }
 .art-move-heading { max-width:760px; }
 .art-move-heading > p:last-child,.art-move-cards p,.art-move-budget p:not(.eyebrow) { font-size:14px; line-height:1.9; color:#5d7275; margin-top:20px; }
