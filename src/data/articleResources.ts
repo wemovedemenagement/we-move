@@ -7,7 +7,9 @@ export const ARTICLE_RESOURCES: Record<string, { label: string; href: string; ex
   ],
   'prix-demenagement-paris-devis': [
     { label: 'Calculer mon volume avant de demander un devis', href: '/volume/' },
-    { label: 'Comparer les formules de déménagement We Move', href: '/demenagement-particuliers/' },
+    { label: 'Comparer les formules de déménagement We Move', href: '/demenagement-particuliers/#formules' },
+    { label: 'Préparer un petit déménagement à Paris', href: '/petit-demenagement/' },
+    { label: 'Étudier le transport vers une autre région', href: '/demenagement-longue-distance/' },
     { label: 'Préparer ma demande de devis', href: '/devis/' },
     { label: 'Devis et documents du déménageur : la fiche Service Public', href: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F33997', external: true },
   ],

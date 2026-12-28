@@ -56,8 +56,7 @@
     "sourceCommit": "a2598d6071f0b9aeb4d3075ed04f78f2b396b5a7"
   },
   "/blog/": {
-    "lastmod": "2026-12-25",
-    "sourceCommit": "2d355b5e688b627b530c2451a1a231f68fcee403"
+    "lastmod": "2026-12-28"
   },
   "/blog/comment-estimer-volume-m3/": {
     "lastmod": "2026-12-25",
@@ -75,6 +74,9 @@
     "lastmod": "2026-12-28"
   },
   "/demenagement-gendarmes-militaires/": {
+    "lastmod": "2026-12-28"
+  },
+  "/blog/prix-demenagement-paris-devis/": {
     "lastmod": "2026-12-28"
   }
 }
