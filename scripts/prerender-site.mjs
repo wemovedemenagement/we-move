@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv } from 'vite';
 import { compressPublicAssets } from './compress-public-assets.mjs';
+import { renderSitemap, validateContentUpdates } from './sitemap.mjs';
 const root = process.cwd();
 const env = loadEnv('production', root, 'VITE_');
 const origin = (process.env.VITE_SITE_URL || env.VITE_SITE_URL || 'https://we-move.fr').replace(/\/$/, '');
@@ -26,9 +27,11 @@ for (const route of [...routes, '/404/']) {
   const folder = path.join('dist', route.slice(1)); await mkdir(folder, { recursive: true }); await writeFile(path.join(folder, 'index.html'), html);
   if (route === '/404/') await writeFile('dist/404.html', html);
 }
-const sitemap = paths => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(route => `  <url><loc>${escape(origin + route)}</loc></url>`).join('\n')}\n</urlset>\n`;
-await writeFile('dist/sitemap.xml', sitemap(routes.filter(route => routeSeo(route, origin).robots === 'index,follow')));
-await writeFile('dist/sitemap-blog.xml', sitemap(BLOG_ARTICLES.map(a => `/blog/${a.slug}/`)));
+const publicRoutes = routes.filter(route => routeSeo(route, origin).robots === 'index,follow');
+const contentUpdates = JSON.parse(await readFile('src/data/publicContentUpdates.json', 'utf8'));
+validateContentUpdates(contentUpdates, publicRoutes);
+await writeFile('dist/sitemap.xml', renderSitemap(origin, publicRoutes, contentUpdates));
+await writeFile('dist/sitemap-blog.xml', renderSitemap(origin, BLOG_ARTICLES.map(a => `/blog/${a.slug}/`), contentUpdates));
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 console.log(`${routes.length} pages pré-rendues, page 404, sitemap.xml et robots.txt (${origin})`);
 console.log('Compression publique : '+JSON.stringify(await compressPublicAssets('dist')));

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { renderSitemap, validateContentUpdates } from './sitemap.mjs';
 const { SITE_PAGES, BLOG_ARTICLES, routeSeo } = await import(pathToFileURL(path.resolve('.prerender/site.mjs')).href);
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
@@ -49,4 +50,25 @@ assert.ok(missing.includes('noindex,follow') && missing.includes('Page introuvab
 assert.equal(routeSeo('/does-not-exist/', origin).robots, 'noindex,follow');
 assert.equal(new Set(locations).size, locations.length);
 assert.ok((await readFile('dist/robots.txt', 'utf8')).includes(`Sitemap: ${origin}/sitemap.xml`));
+const publicRoutes = routes.filter(route => routeSeo(route, origin).robots === 'index,follow');
+const updates = JSON.parse(await readFile('src/data/publicContentUpdates.json', 'utf8'));
+validateContentUpdates(updates, publicRoutes);
+assert.equal(sitemap, renderSitemap(origin, publicRoutes, updates), 'Global sitemap must use the recorded content dates');
+const blogPaths = BLOG_ARTICLES.map(a => `/blog/${a.slug}/`);
+assert.equal(await readFile('dist/sitemap-blog.xml', 'utf8'), renderSitemap(origin, blogPaths, updates), 'Blog and global sitemap dates must agree');
+const recordedDates = [...sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map(m => m[1]);
+assert.equal(recordedDates.length, Object.keys(updates).length);
+assert.ok(recordedDates.length > 0);
+assert.equal(renderSitemap(origin, ['/without-a-verified-date/'], updates).includes('<lastmod>'), false, 'Do not manufacture dates for other pages');
+for (const date of ['2026-02-30', '2026-13-01', '2026-1-01', 'not-a-date', '2999-01-01']) {
+  assert.throws(() => validateContentUpdates({ '/': { lastmod: date } }, publicRoutes, '2026-12-28'), /Date de modification/);
+}
+for (const route of ['/crm/', '/demandes/', '/not-a-public-page/', '/services/?utm_source=test']) {
+  assert.throws(() => validateContentUpdates({ [route]: { lastmod: '2026-12-25' } }, publicRoutes), /URL non indexable/);
+}
+assert.throws(() => validateContentUpdates({ '/': { lastmod: '2026-12-25', sourceCommit: 'unverified' } }, publicRoutes), /Référence Git/);
+validateContentUpdates(updates, publicRoutes, '2030-01-01');
+assert.equal(renderSitemap(origin, publicRoutes, updates), sitemap, 'A later build must not refresh content dates');
+assert.match(renderSitemap('https://example.test', ['/a&b/'], {}), /<loc>https:\/\/example\.test\/a&amp;b\/<\/loc>/);
 console.log(`${routes.length} pages checked: unique metadata, H1, canonicals, schemas, local links/assets, sitemap and noindex.`);
+console.log(`${recordedDates.length} verified lastmod dates: stable values, matching sitemaps, invalid/future/private/query entries rejected.`);

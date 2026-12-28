@@ -1,0 +1,74 @@
+{
+  "/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "26519c6c799c1c0e0484d2a8b77d5fb16795135e"
+  },
+  "/services/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "09405a2068474d3393293eb652a752a0671f67d3"
+  },
+  "/demenagement-particuliers/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "0d8441cf51495728b9f2bbbd65db6040ee7b21cf"
+  },
+  "/demenagement-entreprises/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "fb19364f753919259dd0e6cfe0669d81d33a28a6"
+  },
+  "/stockage-garde-meubles/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "b5f2c028aba5d46c4befd55800e9b33dc4ae311a"
+  },
+  "/location-monte-meubles/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "7ad930cbc103c659c4075af384cf5561ce4d25ae"
+  },
+  "/secteurs/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "c434a0a97a4c74bd71be6b0d97a9be0e728bf969"
+  },
+  "/demenagement-boulogne-billancourt/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "9bda13d0ce04709cb77b5440294aacf01cef822d"
+  },
+  "/volume/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "2e610da7ba8cc1009e4547a342c592ccaae8669d"
+  },
+  "/contact/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "eb5e2577afe59e2727e91df444d705dc5e484b9a"
+  },
+  "/petit-demenagement/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "32742b4e5037c62f9800734aab04d6b5afbeb88b"
+  },
+  "/demenagement-longue-distance/": {
+    "lastmod": "2026-12-19",
+    "sourceCommit": "afa68abfc9f62b417a6d58874cabd1c331dd1896"
+  },
+  "/demenagement-oeuvres-art/": {
+    "lastmod": "2026-12-28",
+    "sourceCommit": "4628e1852252dd6c3f82ae468432f11bbda4ce3b"
+  },
+  "/demenagement-objets-lourds/": {
+    "lastmod": "2026-12-28",
+    "sourceCommit": "a2598d6071f0b9aeb4d3075ed04f78f2b396b5a7"
+  },
+  "/blog/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "2d355b5e688b627b530c2451a1a231f68fcee403"
+  },
+  "/blog/comment-estimer-volume-m3/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "e5286df0438bf5f7a8242ebab5efa5b0712afd55"
+  },
+  "/blog/transfert-entreprise-continuite-activite/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "c3552d046b24da45e148d9442d48b0cfce436a3c"
+  },
+  "/blog/proteger-objets-fragiles-demenagement/": {
+    "lastmod": "2026-12-25",
+    "sourceCommit": "2d355b5e688b627b530c2451a1a231f68fcee403"
+  }
+}
