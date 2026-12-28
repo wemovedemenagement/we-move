@@ -1,5 +1,6 @@
 import { specificMove } from './data/specificMoves';
 import { lazy, Suspense } from 'react';
+import type { InitialPublicPage } from './initialPublicPage';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -37,10 +38,11 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(module => ({ d
 const TermsPage = lazy(() => import('./pages/TermsPage').then(module => ({ default: module.TermsPage })));
 const CrmPage = lazy(() => import('./pages/CrmPage').then(module => ({ default: module.CrmPage })));
 
-function PageSwitch() {
+function PageSwitch({ initialPage }: { initialPage?: InitialPublicPage }) {
   const { pathname } = useRouter();
 
-  const renderCurrentPage = () => { if (specificMove(pathname)) return <SpecificMovePage />;
+  const renderCurrentPage = () => { if (initialPage?.pathname === pathname) return <initialPage.Component />;
+    if (specificMove(pathname)) return <SpecificMovePage />;
     if (pathname.startsWith('/blog/') && pathname !== '/blog/') {
       const article = ARTICLE_CATALOG.find(item => pathname === `/blog/${item.slug}/`);
       if (article) return <ArticleRoute key={article.slug} slug={article.slug} />;
@@ -149,10 +151,10 @@ function PageSwitch() {
   );
 }
 
-export default function App() {
+export default function App({ initialPage }: { initialPage?: InitialPublicPage }) {
   return (
     <RouterProvider>
-      <PageSwitch />
+      <PageSwitch initialPage={initialPage} />
     </RouterProvider>
   );
 }
